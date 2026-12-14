@@ -219,6 +219,8 @@
     .score-line { display: flex; min-width: 0; align-items: center; gap: 9px; }
     .score-logo { width: 28px; height: 28px; flex: 0 0 28px; object-fit: contain; }
     .score-team-name { overflow: hidden; font-size: 13px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+    .at-separator { color: #8a94a6; font-size: 11px; font-weight: 700; padding-left: 2px; }
+    .team-standing { display: block; overflow: hidden; color: #8a94a6; font-size: 11px; font-weight: 400; text-overflow: ellipsis; }
     .score { flex: 0 0 auto; margin-left: auto; font-family: "Bahnschrift", "Arial Narrow", sans-serif; font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; }
     .game-detail { margin: 9px 0 0; color: var(--muted); font-size: 10px; }
 
@@ -350,8 +352,8 @@
     .season-role { margin: 16px 0 22px; }
     .season-role h4 { margin: 0 0 8px; font-size: 13px; }
     .sort-button { padding: 0; border: 0; background: transparent; color: inherit; cursor: pointer; font: inherit; font-weight: 700; }
-    .sort-button[aria-sort="ascending"]::after { content: " ↑"; color: var(--blue); }
-    .sort-button[aria-sort="descending"]::after { content: " ↓"; color: var(--blue); }
+    .sort-button[aria-sort="ascending"]::after { content: " â†‘"; color: var(--blue); }
+    .sort-button[aria-sort="descending"]::after { content: " â†“"; color: var(--blue); }
 
     .schedule-team-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0; }
     .schedule-team-button { display: inline-flex; min-width: 46px; min-height: 42px; align-items: center; justify-content: center; padding: 4px 10px; border: 1px solid var(--line); border-radius: 3px; background: var(--card); color: var(--ink); cursor: pointer; font: inherit; font-size: 11px; font-weight: 700; }
@@ -443,7 +445,7 @@
 </head>
 <body>
   <header class="masthead">
-    <div class="wordmark"><span class="wordmark-mark" aria-hidden="true">★</span><span>Favorites <span class="wordmark-accent">Scoreboard</span></span></div>
+    <div class="wordmark"><span class="wordmark-mark" aria-hidden="true">â˜…</span><span>Favorites <span class="wordmark-accent">Scoreboard</span></span></div>
     <div class="mast-meta"><span aria-hidden="true"></span>Scores refresh every minute</div>
   </header>
 
@@ -519,7 +521,7 @@
           <button type="button" data-schedule-filter="past" aria-pressed="false">Results</button>
         </div>
       </div>
-      <p class="view-status" id="schedule-status" aria-live="polite">Loading team schedules…</p>
+      <p class="view-status" id="schedule-status" aria-live="polite">Loading team schedulesâ€¦</p>
       <div class="calendar-grid" id="schedule-calendar" role="grid" aria-label="Monthly game calendar"></div>
       <section class="schedule-selected" id="schedule-selected" aria-live="polite" hidden></section>
     </section>
@@ -600,7 +602,7 @@
     }
 
     function setDateLabel() {
-      dateLabel.textContent = `${formatDate(selectedDate)} · ${new Intl.DateTimeFormat(undefined, { month: "long", day: "numeric", year: "numeric" }).format(selectedDate)}`;
+      dateLabel.textContent = `${formatDate(selectedDate)} Â· ${new Intl.DateTimeFormat(undefined, { month: "long", day: "numeric", year: "numeric" }).format(selectedDate)}`;
     }
 
     function seasonYearFor(teamConfig, date = new Date()) {
@@ -670,7 +672,7 @@
       const isFinal = status.completed === true;
       const kickoff = new Date(event.date);
       const detail = isLive
-        ? [event.status?.period ? `${leaguePath === "nfl" ? "Quarter" : "Period"} ${event.status.period}` : "", event.status?.displayClock].filter(Boolean).join(" · ")
+        ? [event.status?.period ? `${leaguePath === "nfl" ? "Quarter" : "Period"} ${event.status.period}` : "", event.status?.displayClock].filter(Boolean).join(" Â· ")
         : isFinal
           ? status.shortDetail || "Final"
           : `${team?.homeAway === "home" ? "vs." : "at"} ${formatStart(event.date)}`;
@@ -706,7 +708,7 @@
               <th scope="row">${escapeHtml(name)}</th>
               ${periods.map(period => {
                 const lineScore = competitor?.linescores?.find(item => item.period === period);
-                return `<td>${lineScore?.displayValue ?? lineScore?.value ?? "–"}</td>`;
+                return `<td>${lineScore?.displayValue ?? lineScore?.value ?? "â€“"}</td>`;
               }).join("")}
             </tr>`).join("")}</tbody>
           </table>`
@@ -723,7 +725,7 @@
               const period = play.period?.number ?? play.periodNumber;
               const periodLabel = Number.isFinite(period) ? `${periodPrefix}${period}` : "";
               const clock = play.clock?.displayValue || "";
-              const meta = [periodLabel, clock].filter(Boolean).join(" · ");
+              const meta = [periodLabel, clock].filter(Boolean).join(" Â· ");
               return `<li class="scoring-play"><span class="play-meta">${escapeHtml(meta)}</span><span>${escapeHtml(play.text || play.type?.text || "Scoring play")}</span></li>`;
             }).join("")}</ol>`
           : `<p class="summary-note">${game.isLive ? "No scoring plays yet." : game.isFinal ? "No scoring plays." : "Scoring plays will appear once the game begins."}</p>`;
@@ -754,12 +756,12 @@
     }
 
     function statValue(teamStats, statName) {
-      return teamStats?.statistics?.find(stat => stat.name === statName)?.displayValue ?? "—";
+      return teamStats?.statistics?.find(stat => stat.name === statName)?.displayValue ?? "â€”";
     }
 
     function playerStat(group, athlete, key) {
       const index = group?.keys?.indexOf(key) ?? -1;
-      return index >= 0 ? athlete.stats?.[index] ?? "—" : "—";
+      return index >= 0 ? athlete.stats?.[index] ?? "â€”" : "â€”";
     }
 
     function numericStat(value) {
@@ -769,7 +771,7 @@
 
     function formatSavePercentage(value) {
       const parsed = Number.parseFloat(String(value ?? ""));
-      if (!Number.isFinite(parsed)) return "—";
+      if (!Number.isFinite(parsed)) return "â€”";
       return `${(parsed <= 1 ? parsed * 100 : parsed).toFixed(1)}%`;
     }
 
@@ -816,7 +818,7 @@
           ? (() => {
               const group = team.players?.statistics?.find(item => item.name === "defensive");
               const index = group?.keys?.indexOf("sacks") ?? -1;
-              return index < 0 ? "—" : (group.athletes || []).reduce((total, athlete) => total + numericStat(athlete.stats?.[index]), 0);
+              return index < 0 ? "â€”" : (group.athletes || []).reduce((total, athlete) => total + numericStat(athlete.stats?.[index]), 0);
             })()
           : statValue(team.teamStats, row.key)
       })));
@@ -961,16 +963,16 @@
             ? renderFootballStats(participants, summary)
             : renderHockeyStats(participants, summary);
       dialogTitle.textContent = `${teamName} vs. ${opponentName}`;
-      dialogSubtitle.textContent = `${teamConfig.league} · ${game.detail}`;
+      dialogSubtitle.textContent = `${teamConfig.league} Â· ${game.detail}`;
       dialogContent.innerHTML = `<section class="expanded-score" aria-label="Game score">
           <div class="expanded-team">
             ${game.team?.team?.logo ? `<img src="${escapeHtml(game.team.team.logo)}" alt="">` : ""}
             <span class="expanded-team-name">${escapeHtml(teamName)} ${possessionIndicator(teamHasBall)}</span>
-            <span class="expanded-score-value">${escapeHtml(game.team?.score ?? "–")}</span>
+            <span class="expanded-score-value">${escapeHtml(game.team?.score ?? "â€“")}</span>
           </div>
-          <span class="expanded-score-separator" aria-hidden="true">–</span>
+          <span class="expanded-score-separator" aria-hidden="true">â€“</span>
           <div class="expanded-team">
-            <span class="expanded-score-value">${escapeHtml(game.opponent?.score ?? "–")}</span>
+            <span class="expanded-score-value">${escapeHtml(game.opponent?.score ?? "â€“")}</span>
             <span class="expanded-team-name">${escapeHtml(opponentName)} ${possessionIndicator(opponentHasBall)}</span>
             ${game.opponent?.team?.logo ? `<img src="${escapeHtml(game.opponent.team.logo)}" alt="">` : ""}
           </div>
@@ -979,6 +981,30 @@
         ${scoringSummary}
         ${performance}`;
       if (!gameDialog.open) gameDialog.showModal();
+    }
+
+    const standingsByLeague = new Map();
+    const ordinals = ["first", "second", "third", "fourth", "fifth"];
+
+    async function loadStandings() {
+      await Promise.allSettled([["football", "nfl"], ["hockey", "nhl"]].map(async ([sport, league]) => {
+        const response = await fetch(`https://site.api.espn.com/apis/v2/sports/${sport}/${league}/standings?level=3`);
+        if (!response.ok) throw new Error("Standings unavailable");
+        const map = new Map();
+        const walk = node => {
+          if (node.standings?.entries) node.standings.entries.forEach((entry, index) => map.set(String(entry.team.id), { division: node.name, rank: index + 1 }));
+          (node.children || []).forEach(walk);
+        };
+        walk(await response.json());
+        standingsByLeague.set(league, map);
+      }));
+    }
+
+    function teamStanding(competitor, leaguePath) {
+      const record = competitor?.records?.find(item => item.type === "total")?.summary || competitor?.records?.[0]?.summary || "";
+      const standing = standingsByLeague.get(leaguePath)?.get(String(competitor?.team?.id));
+      const place = standing ? `${ordinals[standing.rank - 1] || `${standing.rank}th`} in ${standing.division}` : "";
+      return [record ? `(${record})` : "", place].filter(Boolean).join(" ");
     }
 
     function renderCard(teamConfig, events, summaries, summaryUnavailable) {
@@ -993,23 +1019,24 @@
       const gameSummary = game
         ? renderScoringSummary(game, summary, teamConfig.leaguePath, summaryUnavailable.has(game.eventId))
         : "";
-      const matchup = game
-        ? `<div class="score-lines">
-            <div class="score-line">
+      const teamLine = game ? `<div class="score-line">
               ${game.team?.team?.logo ? `<img class="score-logo" src="${game.team.team.logo}" alt="" loading="lazy">` : ""}
-              <span class="score-team-name">${game.team?.team?.displayName || teamConfig.name}</span>
+              <span class="score-team-name">${game.team?.team?.displayName || teamConfig.name}<small class="team-standing">${escapeHtml(teamStanding(game.team, teamConfig.leaguePath))}</small></span>
               ${possessionIndicator(teamHasBall)}
               <span class="score">${game.team?.score ?? "–"}</span>
-            </div>
-            <div class="score-line">
+            </div>` : "";
+      const oppLine = game ? `<div class="score-line">
               ${game.opponent?.team?.logo ? `<img class="score-logo" src="${game.opponent.team.logo}" alt="" loading="lazy">` : ""}
-              <span class="score-team-name">${game.opponent?.team?.displayName || "Opponent"}</span>
+              <span class="score-team-name">${game.opponent?.team?.displayName || "Opponent"}<small class="team-standing">${escapeHtml(teamStanding(game.opponent, teamConfig.leaguePath))}</small></span>
               ${possessionIndicator(opponentHasBall)}
               <span class="score">${game.opponent?.score ?? "–"}</span>
-            </div>
+            </div>` : "";
+      const matchup = game
+        ? `<div class="score-lines">
+            ${(game.team?.homeAway === "home" ? [oppLine, teamLine] : [teamLine, oppLine]).join(`<div class="at-separator">@</div>`)}
           </div>
           <div class="game-detail-row">
-            <p class="game-detail">${game.detail}${game.isLive ? "" : ` · ${game.location}`}</p>
+            <p class="game-detail">${game.detail}${game.isLive ? "" : ` Â· ${game.location}`}</p>
             <div class="game-actions">
               <button class="expand-button" type="button" data-expand-team="${teamConfig.key}" aria-label="Expand ${teamConfig.name} game">Expand game</button>
               <button class="expand-button" type="button" data-season-team="${teamConfig.key}" aria-label="View ${teamConfig.name} season totals">Season totals</button>
@@ -1081,7 +1108,7 @@
         home,
         label: `${awayName} at ${homeName}`,
         score: isCompletedGame(event) && Number.isFinite(favoriteScore) && Number.isFinite(opponentScore)
-          ? `${away?.score?.displayValue ?? away?.score ?? "–"}–${home?.score?.displayValue ?? home?.score ?? "–"}`
+          ? `${away?.score?.displayValue ?? away?.score ?? "â€“"}â€“${home?.score?.displayValue ?? home?.score ?? "â€“"}`
           : "",
         outcome
       };
@@ -1112,7 +1139,7 @@
     async function loadSchedules() {
       if (scheduleLoadPromise) return scheduleLoadPromise;
       const status = document.querySelector("#schedule-status");
-      status.textContent = "Loading current-season team schedules…";
+      status.textContent = "Loading current-season team schedulesâ€¦";
       status.classList.remove("error-note");
       const pending = Promise.allSettled(teams.map(async team => {
         const season = seasonYearFor(team);
@@ -1129,7 +1156,7 @@
           }
         }
         const names = [...scheduleFeeds.values()].map(feed => feed.season?.displayName).filter(Boolean);
-        document.querySelector("#schedule-season-label").textContent = `Past results and upcoming games · ${[...new Set(names)].join(" / ") || "current seasons"}.`;
+        document.querySelector("#schedule-season-label").textContent = `Past results and upcoming games Â· ${[...new Set(names)].join(" / ") || "current seasons"}.`;
         renderScheduleTeamButtons();
         if (failures) {
           status.textContent = `${failures} team schedule${failures === 1 ? "" : "s"} could not load (${failureMessages[0]}). Available schedules are shown; try opening this view again to retry.`;
@@ -1221,12 +1248,12 @@
         ? status.shortDetail || "Final"
         : live
           ? status.shortDetail || "In progress"
-          : `${formatScheduleDate(event.date, { weekday: "long", month: "long", day: "numeric" })} · ${formatScheduleTime(event.date)}`;
+          : `${formatScheduleDate(event.date, { weekday: "long", month: "long", day: "numeric" })} Â· ${formatScheduleTime(event.date)}`;
       const result = match.outcome
         ? `<span class="game-result ${match.outcome.className}" aria-label="${match.outcome.text}">${match.outcome.label}</span>`
         : "";
       selected.innerHTML = `<h3>${escapeHtml(match.label)}</h3>
-        <p>${result ? `${result} ` : ""}${escapeHtml(when)}${match.score ? ` · ${escapeHtml(match.score)}` : ""}${team.league ? ` · ${escapeHtml(team.league)}` : ""}</p>
+        <p>${result ? `${result} ` : ""}${escapeHtml(when)}${match.score ? ` Â· ${escapeHtml(match.score)}` : ""}${team.league ? ` Â· ${escapeHtml(team.league)}` : ""}</p>
         <button type="button" data-scoreboard-event="${escapeHtml(event.id)}" data-scoreboard-team="${team.key}" data-scoreboard-date="${eventDateKey(event)}">${completed ? "Open box score on scoreboard" : "View game on scoreboard"}</button>`;
       selected.hidden = false;
     }
@@ -1673,7 +1700,7 @@
           values.points = (values.goals || 0) + (values.assists || 0);
           values.savePct = values.shotsAgainst ? (values.saves || 0) / values.shotsAgainst * 100 : null;
           values.timeOnIceSeconds = values.timeOnIce || 0;
-          values.timeOnIce = values.timeOnIce ? formatDuration(values.timeOnIce) : "—";
+          values.timeOnIce = values.timeOnIce ? formatDuration(values.timeOnIce) : "â€”";
         }
         return { player: player.player, position: player.position, games: values.games, ...values };
       });
@@ -1683,14 +1710,14 @@
       if (column.ratio) return `${row[column.ratio[0]] || 0}/${row[column.ratio[1]] || 0}`;
       if (column.computedRate) {
         const [numerator, denominator] = column.computedRate;
-        return row[denominator] ? (row[numerator] / row[denominator]).toFixed(1) : "—";
+        return row[denominator] ? (row[numerator] / row[denominator]).toFixed(1) : "â€”";
       }
       if (column.computedPercent) {
         const [numerator, denominator] = column.computedPercent;
-        return row[denominator] ? `${(row[numerator] / row[denominator] * 100).toFixed(1)}%` : "—";
+        return row[denominator] ? `${(row[numerator] / row[denominator] * 100).toFixed(1)}%` : "â€”";
       }
       const value = row[column.key];
-      if (value === undefined || value === null) return "—";
+      if (value === undefined || value === null) return "â€”";
       if (column.duration) return value;
       if (column.percentage) return `${value.toFixed(1)}%`;
       return value;
@@ -1775,15 +1802,15 @@
       const status = document.querySelector("#season-status");
       const seasonKey = seasonAggregateKey(team);
       const seasonYear = seasonYearFor(team);
-      const seasonLabel = team.league === "NHL" ? `${seasonYear - 1}–${String(seasonYear).slice(-2)}` : seasonYear;
-      document.querySelector("#season-label").textContent = `${seasonLabel} season · totals compiled from completed game box scores.`;
+      const seasonLabel = team.league === "NHL" ? `${seasonYear - 1}â€“${String(seasonYear).slice(-2)}` : seasonYear;
+      document.querySelector("#season-label").textContent = `${seasonLabel} season Â· totals compiled from completed game box scores.`;
       if (seasonRowsCache.has(seasonKey)) {
         renderSeasonTable(team, seasonRowsCache.get(seasonKey));
-        status.textContent = `${team.name} · ${seasonLabel} season totals loaded.`;
+        status.textContent = `${team.name} Â· ${seasonLabel} season totals loaded.`;
         status.classList.remove("error-note");
         return;
       }
-      status.textContent = `Loading ${team.name} schedules and season box scores…`;
+      status.textContent = `Loading ${team.name} schedules and season box scoresâ€¦`;
       status.classList.remove("error-note");
       document.querySelector("#season-player-table").innerHTML = "";
       await loadSchedules();
@@ -1819,7 +1846,7 @@
             summaryFailures++;
             summaryFailureMessages.push(error.message);
           }
-          status.textContent = `Loading ${team.name} box scores… ${Math.min(completedCount, missingSummaries.length)} of ${missingSummaries.length}`;
+          status.textContent = `Loading ${team.name} box scoresâ€¦ ${Math.min(completedCount, missingSummaries.length)} of ${missingSummaries.length}`;
         }
       });
       await Promise.all(workers);
@@ -1828,7 +1855,7 @@
       const rows = createSeasonRows(team, summaries, rosterFeed);
       if (!summaryFailures) seasonRowsCache.set(seasonKey, rows);
       renderSeasonTable(team, rows);
-      status.textContent = `${team.name} · ${feed.season?.displayName || "current season"} · ${completed.length} completed games${summaryFailures ? ` · ${summaryFailures} game summaries unavailable (${summaryFailureMessages[0]}).` : "."}`;
+      status.textContent = `${team.name} Â· ${feed.season?.displayName || "current season"} Â· ${completed.length} completed games${summaryFailures ? ` Â· ${summaryFailures} game summaries unavailable (${summaryFailureMessages[0]}).` : "."}`;
       status.classList.toggle("error-note", summaryFailures > 0);
     }
 
@@ -1962,6 +1989,7 @@
       setDateLabel();
       updated.textContent = "Updating scores";
       const date = dateKey(selectedDate);
+      if (!standingsByLeague.size) await loadStandings();
       const leagueConfigs = [...new Map(teams.map(team => [team.leaguePath, team])).values()];
       const results = await Promise.allSettled(leagueConfigs.map(async league => {
         const response = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${league.sport}/${league.leaguePath}/scoreboard?dates=${date}`);

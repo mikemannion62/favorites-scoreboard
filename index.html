@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101820">
-  <title>Favorites Scoreboard</title>
+  <title>The Scoreboard</title>
   <style>
     :root {
       color-scheme: dark;
@@ -25,8 +25,9 @@
     body {
       margin: 0;
       min-width: 320px;
-      background-color: var(--paper);
-      background-image: radial-gradient(ellipse at 85% 0%, #1c3c54 0%, transparent 36%), linear-gradient(180deg, #0d1b29, var(--paper) 420px);
+      min-height: 100vh;
+      background-color: #030e20;
+      background-image: radial-gradient(ellipse at 50% 0%, #245076 0%, transparent 52%), linear-gradient(145deg, #0d1e34, #030b18 70%);
       background-repeat: no-repeat;
       color: var(--ink);
     }
@@ -34,69 +35,66 @@
     button { font: inherit; }
 
     .masthead {
-      min-height: 68px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      padding: 0 5vw;
-      color: var(--ink);
-      border-bottom: 1px solid var(--line);
-      background: #0c1926;
+      position: relative;
+      border-block: 2px solid #07599f;
+      background: #030e20;
     }
 
-    .wordmark, .mast-meta, .eyebrow, .league, .status, .date-label, .updated {
+    .league, .status, .date-label, .updated {
       font-family: "Bahnschrift", "Arial Narrow", sans-serif;
       font-weight: 700;
       letter-spacing: .08em;
       text-transform: uppercase;
     }
 
-    .wordmark { display: flex; align-items: center; gap: 10px; font-size: 17px; }
-    .wordmark-mark { color: var(--blue); font-size: 24px; }
-    .wordmark-accent { color: var(--blue); }
-    .mast-meta { color: var(--muted); font-size: 10px; }
-
-    .mast-meta span {
-      display: inline-block;
-      width: 7px;
-      height: 7px;
-      margin-right: 8px;
-      border-radius: 50%;
-      background: #7ac394;
-      box-shadow: 0 0 0 3px #7ac39425;
-      vertical-align: 1px;
+    .ribbon-viewport {
+      overflow: hidden;
+      background: radial-gradient(circle, #75c4ff24 1px, transparent 1.4px) 0 0 / 5px 5px, linear-gradient(#071729, #020a15);
+      box-shadow: inset 0 0 20px #000b, 0 0 16px #0057b855;
     }
+    .ribbon-viewport:focus-visible { outline: 2px solid var(--blue); outline-offset: -3px; }
+    .ribbon-track { display: flex; width: max-content; animation: ribbon-scroll 45s linear infinite; }
+    .ribbon-track.paused, .ribbon-viewport:hover .ribbon-track, .ribbon-viewport:focus .ribbon-track { animation-play-state: paused; }
+    .ribbon-group { display: flex; min-width: 100vw; min-height: 76px; flex: 0 0 auto; align-items: center; justify-content: space-around; gap: 42px; padding: 8px 40px; }
+    .ribbon-title, .ribbon-team { flex: 0 0 auto; font-family: "Bahnschrift", "Arial Narrow", sans-serif; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; white-space: nowrap; }
+    .ribbon-title { color: #e7f7ff; font-size: 22px; text-shadow: 0 0 8px #55b8e8; }
+    .ribbon-team { display: flex; align-items: center; gap: 10px; color: #e8f3ff; font-size: 15px; text-shadow: 0 0 8px currentColor; }
+    .ribbon-team img { width: 48px; height: 48px; object-fit: contain; }
+    .ribbon-team[data-team="bills"] { color: #8bc7ff; }
+    .ribbon-team[data-team="sabres"] { color: #ffdd57; }
+    .ribbon-team[data-team="cardinals"] { color: #ff8296; }
+    .ribbon-team[data-team="bandits"] { color: #ffad70; }
+    .ribbon-toggle { position: absolute; z-index: 1; right: 6px; bottom: 4px; padding: 3px 6px; border: 1px solid #668299; border-radius: 3px; background: #061327; color: #fff; cursor: pointer; font-size: 10px; }
+    .ribbon-toggle:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 
     main { width: min(1400px, 94vw); margin: 0 auto; }
 
-    .intro {
-      display: flex;
-      justify-content: space-between;
-      align-items: end;
-      gap: 24px;
-      padding: 36px 0 24px;
-      border-bottom: 1px solid var(--line);
-    }
-
-    .eyebrow { margin: 0 0 10px; color: var(--blue); font-size: 10px; }
-
-    h1 {
+    .page-title {
+      position: relative;
+      isolation: isolate;
+      width: 100%;
       margin: 0;
-      font-family: "Bahnschrift", "Arial Narrow", sans-serif;
-      font-size: clamp(32px, 4vw, 48px);
+      padding: 28px 0 22px;
+      border-bottom: 1px solid var(--line);
+      color: #f6f7fa;
+      font-family: "Times New Roman", Times, serif;
+      font-size: clamp(28px, 6.5vw, 86px);
       font-weight: 700;
+      font-variant: small-caps;
+      letter-spacing: -.035em;
       line-height: 1;
-      letter-spacing: .02em;
+      text-align: center;
+      text-shadow: 2px 2px #4e6a80, 4px 4px #07111d, 0 0 12px #2184d2;
     }
 
-    .intro-note {
-      max-width: 230px;
-      margin: 0 0 3px;
-      color: var(--muted);
-      font-size: 13px;
-      line-height: 1.5;
-      text-align: right;
+    .page-title::before {
+      position: absolute;
+      z-index: -1;
+      inset: 4px 0;
+      background: url("scoreboard-skyline-outline.png") center / 100% 100% no-repeat;
+      opacity: .5;
+      content: "";
+      pointer-events: none;
     }
 
     .toolbar {
@@ -139,7 +137,7 @@
 
     .scoreboard {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
       align-items: start;
       gap: 14px;
       padding-bottom: 28px;
@@ -254,16 +252,17 @@
     .possession-indicator svg { width: 15px; height: 15px; }
 
     .game-dialog {
-      width: 100vw;
-      max-width: none;
-      height: 100dvh;
-      max-height: none;
-      margin: 0;
-      inset: 0;
+      width: min(1100px, 94vw);
+      max-width: 1100px;
+      height: min(850px, 90dvh);
+      max-height: 90dvh;
+      margin: auto;
       padding: 0;
-      border: 0;
-      background: var(--paper);
+      border: 2px solid var(--team-color);
+      border-radius: 6px;
+      background: #061327;
       color: var(--ink);
+      box-shadow: inset 0 0 45px color-mix(in srgb, var(--team-color) 20%, transparent);
     }
     .game-dialog::backdrop { background: #050b10e6; }
     .dialog-shell { display: flex; width: 100%; height: 100%; flex-direction: column; }
@@ -281,17 +280,11 @@
       background: var(--card);
     }
     .dialog-heading { min-width: 0; }
-    .dialog-heading h2 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: clamp(22px, 3vw, 34px); font-weight: 500; }
+    .dialog-heading h2 { margin: 0; font-family: "Bahnschrift", "Arial Narrow", sans-serif; font-size: clamp(22px, 3vw, 34px); font-weight: 700; }
     .dialog-heading p { margin: 4px 0 0; color: var(--muted); font-size: 11px; }
     .dialog-close { width: 38px; height: 38px; flex: 0 0 38px; font-size: 23px; line-height: 1; }
     .dialog-content { width: min(1100px, 90vw); min-height: 0; flex: 1; margin: 0 auto; padding: 24px 0 48px; overflow-y: auto; }
-    .expanded-score { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 20px; padding: 24px; border: 1px solid var(--line); background: var(--card); }
-    .expanded-team { display: flex; min-width: 0; align-items: center; gap: 12px; }
-    .expanded-team:last-child { justify-content: flex-end; text-align: right; }
-    .expanded-team img { width: 52px; height: 52px; flex: 0 0 52px; object-fit: contain; }
-    .expanded-team-name { font-size: 14px; font-weight: 700; }
-    .expanded-score-value { font-family: Georgia, "Times New Roman", serif; font-size: clamp(34px, 6vw, 60px); font-variant-numeric: tabular-nums; }
-    .expanded-score-separator { color: var(--muted); font-size: 18px; }
+    .expanded-score { padding: 24px; border: 1px solid var(--team-color); background: transparent; }
     .expanded-score-detail { margin: 12px 0 0; color: var(--muted); font-size: 12px; text-align: center; }
     .expanded-section { margin-top: 28px; }
     .expanded-section h3 { margin: 0 0 12px; font-family: Georgia, "Times New Roman", serif; font-size: 23px; font-weight: 500; }
@@ -329,9 +322,9 @@
 
     .error-note { color: var(--red); }
 
-    .view-tabs { display: flex; flex-wrap: wrap; gap: 8px; padding: 18px 0 0; border-bottom: 1px solid var(--line); }
+    .view-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 18px 0 0; border-bottom: 1px solid var(--line); }
     .view-tab { padding: 10px 12px; border: 0; border-bottom: 3px solid transparent; background: transparent; color: var(--muted); cursor: pointer; font-size: 11px; font-weight: 700; }
-    .view-tab[aria-selected="true"] { border-bottom-color: var(--blue); color: var(--ink); }
+    .view-tab[aria-selected="true"] { border-bottom-color: var(--green); color: var(--green); }
     .view-tab:focus-visible, .select-control:focus-visible, .schedule-team-button:focus-visible, .schedule-filter button:focus-visible, .schedule-game:focus-visible, .schedule-selected button:focus-visible, .sort-button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
     .content-view { display: none; padding: 20px 0 36px; }
     .content-view.active { display: block; }
@@ -387,21 +380,68 @@
     .game-result.win { color: var(--green); }
     .game-result.loss { color: var(--red); }
     .game-result.ot-loss, .game-result.tie { color: var(--gold); }
-    .schedule-selected button { padding: 7px 10px; border: 1px solid var(--blue); border-radius: 3px; background: #19415a; color: var(--ink); cursor: pointer; font: inherit; font-size: 11px; font-weight: 700; }
+    .schedule-selected > button { padding: 7px 10px; border: 1px solid var(--blue); border-radius: 3px; background: #19415a; color: var(--ink); cursor: pointer; font: inherit; font-size: 11px; font-weight: 700; }
     .schedule-selected .game-result { font-size: 12px; }
     .schedule-selected { margin-top: 18px; padding: 16px; border: 1px solid var(--line); background: var(--card); }
-    .schedule-selected h3 { margin: 0 0 7px; font-family: Georgia, "Times New Roman", serif; font-size: 20px; font-weight: 500; }
-    .schedule-selected p { margin: 0 0 10px; color: var(--muted); font-size: 12px; }
+    .schedule-selected > h3 { margin: 0 0 7px; font-family: Georgia, "Times New Roman", serif; font-size: 20px; font-weight: 500; }
+    .schedule-selected > p { margin: 0 0 10px; color: var(--muted); font-size: 12px; }
+    .calendar-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); gap: 16px; align-items: start; }
+    .calendar-layout .schedule-selected { min-width: 0; margin-top: 0; }
+    .schedule-selected .expanded-grid { grid-template-columns: 1fr; }
+    .schedule-selected .expanded-team-panel { padding: 10px; }
+    .next-game { --team-color: #3e8bff; margin-top: 12px; padding: 12px; border-radius: 7px; }
+    .next-game .score-logo { width: 48px; height: 48px; flex-basis: 48px; }
+    .next-game .score-team-name { font-size: 11px; }
+    .next-game-date, .next-game-empty { margin: 10px 0 0; color: var(--muted); font-size: 11px; text-align: center; }
+    .comparison-logo { width: 34px; height: 34px; object-fit: contain; vertical-align: middle; }
+    .comparison-table th, .comparison-table td, .comparison-table th:first-child, .comparison-table td:first-child { text-align: center; }
+    .player-team-logo { width: 50px; height: 50px; object-fit: contain; }
+    .schedule-selected.has-card { padding: 0; border: 0; background: transparent; }
+    .schedule-selected.has-card .team-card { min-height: 0; }
+    .scoreboard-empty { grid-column: 1 / -1; color: var(--muted); text-align: center; padding: 40px 10px; }
+
+    .team-card, .game-dialog, .next-game {
+      --team-glow: color-mix(in srgb, var(--team-color) 24%, transparent);
+      border: 2px solid var(--team-color);
+      background: radial-gradient(ellipse at 50% 0%, var(--team-glow), transparent 65%),
+        repeating-linear-gradient(130deg, #ffffff06 0, #ffffff06 1px, transparent 1px, transparent 6px),
+        linear-gradient(150deg, #102440, #061020);
+      box-shadow: inset 0 0 45px var(--team-glow), 0 0 18px var(--team-glow), 0 14px 22px #0008;
+    }
+    .team-card::before { display: none; }
+    .team-card[data-team="bills"], .game-dialog[data-team="bills"], .next-game[data-team="bills"] { --team-color: #0057b8; }
+    .team-card[data-team="cardinals"], .game-dialog[data-team="cardinals"], .next-game[data-team="cardinals"] { --team-color: #b9003a; }
+    .team-card[data-team="sabres"], .game-dialog[data-team="sabres"], .next-game[data-team="sabres"] { --team-color: #f2bf00; }
+    .team-card[data-team="bandits"], .game-dialog[data-team="bandits"], .next-game[data-team="bandits"] { --team-color: #ff671f; }
+    .card-top { border-bottom: 1px solid var(--team-color); }
+    .matchup { background: transparent; border-top: 0; border-bottom-color: var(--team-color); }
+    .score-lines { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 5px; }
+    .score-line { flex-direction: column; justify-content: start; gap: 6px; padding: 5px 0; text-align: center; }
+    .score-logo { width: 76px; height: 76px; flex-basis: 76px; }
+    .score { margin-left: 0; font-size: 48px; line-height: 1; }
+    .score-team-name { white-space: normal; }
+    .team-standing { white-space: normal; }
+    .at-separator { align-self: center; padding: 0; color: var(--team-color); font-size: 15px; }
+    .game-actions .expand-button { border-color: var(--team-color); }
+    .period-table { border: 1px solid var(--line); }
+    .game-dialog .dialog-header { padding: 14px 20px; border-bottom-color: var(--team-color); background: #061327; }
+    .game-dialog .dialog-content { width: 100%; padding: 24px; }
+    .game-dialog .dialog-close { color: var(--ink); background: var(--card); }
+    .game-dialog .summary-note, .game-dialog .play-meta { color: var(--muted); }
+    .game-dialog .period-table, .game-dialog .scoring-summary { border-color: var(--line); }
 
     @keyframes settle-in {
       from { opacity: 0; transform: translateY(7px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
+    @keyframes ribbon-scroll {
+      to { transform: translateX(-50%); }
+    }
+
     @media (max-width: 760px) {
       main { width: min(560px, 90vw); }
-      .intro { padding-top: 35px; }
-      .intro-note { max-width: 180px; font-size: 12px; }
+      .page-title::before { background-size: contain; }
       .scoreboard { grid-template-columns: 1fr; gap: 10px; }
       .team-card { min-height: 0; }
       .team-identity { padding-bottom: 15px; }
@@ -411,30 +451,27 @@
       .schedule-team-button { min-width: 42px; min-height: 38px; }
       .schedule-team-button img { width: 26px; height: 26px; }
       .calendar-day { min-height: 90px; padding: 5px; }
+      .calendar-layout { grid-template-columns: 1fr; }
       .schedule-game { padding: 4px 3px; font-size: 8px; }
       .schedule-game-time, .schedule-game-score { font-size: 8px; }
     }
 
     @media (max-width: 460px) {
-      .masthead { padding: 0 5vw; }
-      .mast-meta { font-size: 8px; }
-      .intro { align-items: start; flex-direction: column; gap: 12px; }
-      .intro-note { max-width: 260px; margin: 0; text-align: left; }
+      .ribbon-group { min-height: 64px; gap: 28px; padding: 6px 24px; }
+      .ribbon-title { font-size: 18px; }
+      .ribbon-team { font-size: 13px; }
+      .ribbon-team img { width: 40px; height: 40px; }
       .toolbar { align-items: end; }
       .date-control { gap: 7px; }
       .date-label { min-width: 0; font-size: 10px; }
       .updated { max-width: 98px; font-size: 8px; line-height: 1.5; }
-      .view-tabs { gap: 0; }
       .view-tab { padding: 10px 8px; font-size: 10px; }
       .schedule-toolbar { align-items: start; flex-direction: column; }
       .calendar-day { min-height: 78px; padding: 4px 3px; }
     }
 
     @media (max-width: 640px) {
-      .expanded-score { gap: 8px; padding: 16px 10px; }
-      .expanded-team { gap: 6px; }
-      .expanded-team img { width: 34px; height: 34px; flex-basis: 34px; }
-      .expanded-team-name { font-size: 11px; }
+      .expanded-score { padding: 16px 10px; }
       .expanded-grid { grid-template-columns: 1fr; }
       .dialog-content { width: 92vw; padding-top: 16px; }
       .dialog-header { padding: 12px 4vw; }
@@ -442,23 +479,23 @@
 
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+      .ribbon-viewport { overflow-x: auto; }
+      .ribbon-track { animation: none !important; }
+      .ribbon-group[data-copy] { display: none; }
+      .ribbon-toggle { display: none; }
     }
   </style>
 </head>
 <body>
   <header class="masthead">
-    <div class="wordmark"><span class="wordmark-mark" aria-hidden="true">★</span><span>Favorites <span class="wordmark-accent">Scoreboard</span></span></div>
-    <div class="mast-meta"><span aria-hidden="true"></span>Scores refresh every minute</div>
+    <div class="ribbon-viewport" id="ribbon-viewport" role="region" aria-label="NY2AZ Gamenight" tabindex="0">
+      <div class="ribbon-track" id="ribbon-track" aria-hidden="true"></div>
+    </div>
+    <button class="ribbon-toggle" id="ribbon-toggle" type="button" aria-label="Pause ribbon">Pause</button>
   </header>
 
   <main>
-    <section class="intro" aria-labelledby="page-title">
-      <div>
-        <p class="eyebrow">Arizona &middot; Buffalo &middot; Game night</p>
-        <h1 id="page-title">Your teams. Your games.</h1>
-      </div>
-      <p class="intro-note">Just your teams, their games, and the score as it moves.</p>
-    </section>
+    <h1 class="page-title">The Scoreboard</h1>
 
     <nav class="view-tabs" aria-label="Scoreboard views" role="tablist">
       <button class="view-tab" id="tab-scoreboard" type="button" role="tab" aria-selected="true" aria-controls="view-scoreboard" data-view="scoreboard">Scoreboard</button>
@@ -525,8 +562,10 @@
         </div>
       </div>
       <p class="view-status" id="schedule-status" aria-live="polite">Loading team schedules…</p>
-      <div class="calendar-grid" id="schedule-calendar" role="grid" aria-label="Monthly game calendar"></div>
-      <section class="schedule-selected" id="schedule-selected" aria-live="polite" hidden></section>
+      <div class="calendar-layout">
+        <div class="calendar-grid" id="schedule-calendar" role="grid" aria-label="Monthly game calendar"></div>
+        <section class="schedule-selected" id="schedule-selected" aria-live="polite"></section>
+      </div>
     </section>
 
     <footer class="source">Scores and schedules via <a href="https://www.espn.com/" target="_blank" rel="noreferrer">ESPN</a>.</footer>
@@ -553,6 +592,36 @@
       { key: "bandits", name: "Buffalo Bandits", city: "Buffalo", league: "NLL", sport: "lacrosse", leaguePath: "nll", id: "125429", logo: "https://a.espncdn.com/i/teamlogos/nll/500/125429.png" }
     ];
 
+    const ribbonViewport = document.querySelector("#ribbon-viewport");
+    const ribbonTrack = document.querySelector("#ribbon-track");
+    const ribbonGroup = document.createElement("div");
+    ribbonGroup.className = "ribbon-group";
+    const ribbonTitle = document.createElement("span");
+    ribbonTitle.className = "ribbon-title";
+    ribbonTitle.textContent = "NY2AZ GAMENIGHT";
+    ribbonGroup.append(ribbonTitle);
+    teams.forEach(team => {
+      const item = document.createElement("span");
+      item.className = "ribbon-team";
+      item.dataset.team = team.key;
+      const logo = document.createElement("img");
+      logo.src = team.logo;
+      logo.alt = "";
+      const name = document.createElement("span");
+      name.textContent = team.name;
+      item.append(logo, name);
+      ribbonGroup.append(item);
+    });
+    const ribbonCopy = ribbonGroup.cloneNode(true);
+    ribbonCopy.dataset.copy = "";
+    ribbonTrack.append(ribbonGroup, ribbonCopy);
+    ribbonViewport.setAttribute("aria-label", `NY2AZ Gamenight: ${teams.map(team => team.name).join(", ")}`);
+    document.querySelector("#ribbon-toggle").addEventListener("click", event => {
+      const paused = ribbonTrack.classList.toggle("paused");
+      event.currentTarget.textContent = paused ? "Play" : "Pause";
+      event.currentTarget.setAttribute("aria-label", paused ? "Play ribbon" : "Pause ribbon");
+    });
+
     const scoreboard = document.querySelector("#scoreboard");
     const updated = document.querySelector("#updated");
     const dateLabel = document.querySelector("#selected-date");
@@ -573,7 +642,8 @@
     let selectedScheduleTeam = "all";
     let scheduleFilter = "all";
     let selectedScheduleEvent = "";
-    let pendingScoreboardSelection;
+    let scheduleSelectionRequest = 0;
+    let selectedCalendarGame;
     let seasonRequestId = 0;
     const seasonSummaryCache = new Map();
     const seasonRowsCache = new Map();
@@ -701,13 +771,16 @@
       ].map(item => item.period).filter(Number.isFinite))].sort((a, b) => a - b);
       const periodPrefix = leaguePath === "nhl" ? "P" : "Q";
       const periodName = leaguePath === "nhl" ? "Period" : "Quarter";
+      const periodLabel = period => period > (leaguePath === "nhl" ? 3 : 4)
+        ? `OT${period - (leaguePath === "nhl" ? 3 : 4) > 1 ? period - (leaguePath === "nhl" ? 3 : 4) : ""}`
+        : `${periodPrefix}${period}`;
       const teamsWithScores = [
         { competitor: game.team, name: game.team?.team?.abbreviation || game.team?.team?.shortDisplayName || game.team?.team?.displayName || "Favorite" },
         { competitor: game.opponent, name: game.opponent?.team?.abbreviation || game.opponent?.team?.shortDisplayName || game.opponent?.team?.displayName || "Opponent" }
       ];
       const periodTable = periods.length
         ? `<table class="period-table">
-            <thead><tr><th scope="col">Team</th>${periods.map(period => `<th scope="col"><abbr title="${periodName} ${period}">${periodPrefix}${period}</abbr></th>`).join("")}</tr></thead>
+            <thead><tr><th scope="col">Team</th>${periods.map(period => `<th scope="col"><abbr title="${periodLabel(period).startsWith("OT") ? "Overtime" : `${periodName} ${period}`}">${periodLabel(period)}</abbr></th>`).join("")}</tr></thead>
             <tbody>${teamsWithScores.map(({ competitor, name }) => `<tr>
               <th scope="row">${escapeHtml(name)}</th>
               ${periods.map(period => {
@@ -716,7 +789,8 @@
               }).join("")}
             </tr>`).join("")}</tbody>
           </table>`
-        : `<p class="summary-note">${periodName} scores ${leaguePath === "nll" ? "are unavailable." : "will appear once scoring begins."}</p>`;
+        : `<p class="summary-note">${periodName} scores ${leaguePath === "nll" || game.isFinal ? "are unavailable." : "will appear once scoring begins."}</p>`;
+      const hasPlayFeed = Array.isArray(summary?.scoringPlays) || Array.isArray(summary?.plays);
       const plays = Array.isArray(summary?.scoringPlays)
         ? summary.scoringPlays
         : Array.isArray(summary?.plays)
@@ -727,12 +801,12 @@
         : plays.length
           ? `<ol class="scoring-plays">${plays.map(play => {
               const period = play.period?.number ?? play.periodNumber;
-              const periodLabel = Number.isFinite(period) ? `${periodPrefix}${period}` : "";
+              const playPeriod = Number.isFinite(period) ? periodLabel(period) : "";
               const clock = play.clock?.displayValue || "";
-              const meta = [periodLabel, clock].filter(Boolean).join(" · ");
+              const meta = [playPeriod, clock].filter(Boolean).join(" · ");
               return `<li class="scoring-play"><span class="play-meta">${escapeHtml(meta)}</span><span>${escapeHtml(play.text || play.type?.text || "Scoring play")}</span></li>`;
             }).join("")}</ol>`
-          : `<p class="summary-note">${leaguePath === "nll" ? "Scoring plays are unavailable from ESPN." : game.isLive ? "No scoring plays yet." : game.isFinal ? "No scoring plays." : "Scoring plays will appear once the game begins."}</p>`;
+          : `<p class="summary-note">${leaguePath === "nll" || (game.isFinal || game.isLive) && !hasPlayFeed ? "Scoring plays are unavailable from ESPN." : game.isLive ? "No scoring plays yet." : game.isFinal ? "No scoring plays." : "Scoring plays will appear once the game begins."}</p>`;
 
       return `<section class="scoring-summary" aria-label="Scoring summary">
         <h3 class="summary-title">Scoring summary</h3>
@@ -780,13 +854,21 @@
     }
 
     function renderComparisonTable(teams, rows) {
-      return `<div class="player-table-wrap"><table class="stats-table">
-        <thead><tr><th scope="col">Stat</th>${teams.map(team => `<th scope="col">${escapeHtml(team.competitor?.team?.abbreviation || team.competitor?.team?.displayName || "Team")}</th>`).join("")}</tr></thead>
-        <tbody>${rows.map(row => `<tr><th scope="row">${escapeHtml(row.label)}</th>${teams.map(team => `<td>${escapeHtml(row.value(team))}</td>`).join("")}</tr>`).join("")}</tbody>
+      return `<div class="player-table-wrap"><table class="stats-table comparison-table">
+        <thead><tr><th scope="col">${teams[0]?.competitor?.team?.logo ? `<img class="comparison-logo" src="${escapeHtml(teams[0].competitor.team.logo)}" alt="${escapeHtml(teams[0].competitor.team.displayName)}">` : escapeHtml(teams[0]?.competitor?.team?.displayName || "Team")}</th><th scope="col">Stats</th><th scope="col">${teams[1]?.competitor?.team?.logo ? `<img class="comparison-logo" src="${escapeHtml(teams[1].competitor.team.logo)}" alt="${escapeHtml(teams[1].competitor.team.displayName)}">` : escapeHtml(teams[1]?.competitor?.team?.displayName || "Team")}</th></tr></thead>
+        <tbody>${rows.map(row => `<tr><td>${escapeHtml(row.value(teams[0]))}</td><th scope="row">${escapeHtml(row.label)}</th><td>${escapeHtml(row.value(teams[1]))}</td></tr>`).join("")}</tbody>
       </table></div>`;
     }
 
-    function renderPlayerTable(group, columns, sortKey, limit = 3) {
+    function renderPlayerTeamHeading(competitor) {
+      const team = competitor?.team;
+      const name = team?.displayName || "Team";
+      return team?.logo
+        ? `<img class="player-team-logo" src="${escapeHtml(team.logo)}" alt="${escapeHtml(name)}">`
+        : escapeHtml(name);
+    }
+
+    function renderPlayerTable(group, columns, sortKey, limit = Infinity) {
       const athletes = [...(group?.athletes || [])]
         .sort((first, second) => numericStat(playerStat(group, second, sortKey)) - numericStat(playerStat(group, first, sortKey)))
         .slice(0, limit);
@@ -795,7 +877,7 @@
         <thead><tr><th scope="col">Player</th>${columns.map(column => `<th scope="col">${escapeHtml(column.label)}</th>`).join("")}</tr></thead>
         <tbody>${athletes.map(athlete => `<tr>
           <th scope="row">${escapeHtml(athlete.athlete?.displayName || "Player")}</th>
-          ${columns.map(column => `<td>${escapeHtml(playerStat(group, athlete, column.key))}</td>`).join("")}
+          ${columns.map(column => `<td>${escapeHtml(column.value ? column.value(group, athlete) : playerStat(group, athlete, column.key))}</td>`).join("")}
         </tr>`).join("")}</tbody>
       </table></div>`;
     }
@@ -808,28 +890,27 @@
       }));
       const teamRows = [
         { label: "First downs", key: "firstDowns" },
-        { label: "Passing yards", key: "netPassingYards" },
-        { label: "Rushing yards", key: "rushingYards" },
-        { label: "Total yards", key: "totalYards" },
-        { label: "Penalties (count-yards)", key: "totalPenaltiesYards" },
-        { label: "Time of possession", key: "possessionTime" },
-        { label: "Defensive sacks", sacks: true },
-        { label: "Turnovers", key: "turnovers" }
+        { label: "Passing", key: "netPassingYards" },
+        { label: "Rushing", key: "rushingYards" },
+        { label: "3rd down conversion %", value: team => {
+          const parts = statValue(team.teamStats, "thirdDownEff").match(/^(\d+)[-/](\d+)$/);
+          return parts && Number(parts[2]) ? `${(Number(parts[1]) / Number(parts[2]) * 100).toFixed(1)}%` : "—";
+        } },
+        { label: "Turnovers", key: "turnovers" },
+        { label: "Points off turnovers", key: "pointsOffTurnovers" }
       ];
       const teamComparison = renderComparisonTable(boxes, teamRows.map(row => ({
         label: row.label,
-        value: team => row.sacks
-          ? (() => {
-              const group = team.players?.statistics?.find(item => item.name === "defensive");
-              const index = group?.keys?.indexOf("sacks") ?? -1;
-              return index < 0 ? "—" : (group.athletes || []).reduce((total, athlete) => total + numericStat(athlete.stats?.[index]), 0);
-            })()
-          : statValue(team.teamStats, row.key)
+        value: team => row.value ? row.value(team) : statValue(team.teamStats, row.key)
       })));
       const leaderColumns = {
         passing: [
           { label: "C/ATT", key: "completions/passingAttempts" },
           { label: "YDS", key: "passingYards" },
+          { label: "COMP %", value: (group, athlete) => {
+            const parts = String(playerStat(group, athlete, "completions/passingAttempts")).match(/^(\d+)[-/](\d+)$/);
+            return parts && Number(parts[2]) ? `${(Number(parts[1]) / Number(parts[2]) * 100).toFixed(1)}%` : "—";
+          } },
           { label: "TD", key: "passingTouchdowns" },
           { label: "INT", key: "interceptions" }
         ],
@@ -840,6 +921,7 @@
           { label: "TD", key: "rushingTouchdowns" }
         ],
         receiving: [
+          { label: "TGT", key: "receivingTargets" },
           { label: "REC", key: "receptions" },
           { label: "YDS", key: "receivingYards" },
           { label: "AVG", key: "yardsPerReception" },
@@ -849,15 +931,35 @@
           { label: "TOT", key: "totalTackles" },
           { label: "SACKS", key: "sacks" },
           { label: "TFL", key: "tacklesForLoss" },
-          { label: "PD", key: "passesDefended" }
+          { label: "QB HUR", key: "quarterbackHurries" }
+        ],
+        passDefense: [
+          { label: "PD", key: "passesDefended" },
+          { label: "INT", key: "interceptions" }
         ]
       };
       const groups = boxes.map(team => `<section class="expanded-team-panel">
-        <h4>${escapeHtml(team.competitor?.team?.displayName || "Team")}</h4>
+        <h4>${renderPlayerTeamHeading(team.competitor)}</h4>
         <div class="player-tables">${Object.entries(leaderColumns).map(([groupName, columns]) => {
-          const group = team.players?.statistics?.find(item => item.name === groupName);
+          let group = team.players?.statistics?.find(item => item.name === groupName);
+          if (groupName === "passDefense") {
+            const defensive = team.players?.statistics?.find(item => item.name === "defensive");
+            const interceptions = team.players?.statistics?.find(item => item.name === "interceptions");
+            const players = new Map();
+            for (const [source, key] of [[defensive, "passesDefended"], [interceptions, "interceptions"]]) {
+              for (const athlete of source?.athletes || []) {
+                const id = athlete.athlete?.id;
+                const value = playerStat(source, athlete, key);
+                if (!id || numericStat(value) <= 0) continue;
+                const row = players.get(id) || { athlete: athlete.athlete, stats: ["—", "—"] };
+                row.stats[key === "passesDefended" ? 0 : 1] = value;
+                players.set(id, row);
+              }
+            }
+            group = { keys: ["passesDefended", "interceptions"], athletes: [...players.values()] };
+          }
           const sortKey = groupName === "passing" ? "passingYards" : groupName === "rushing" ? "rushingYards" : groupName === "receiving" ? "receivingYards" : "sacks";
-          const label = groupName === "defensive" ? "Defensive leaders" : `${groupName[0].toUpperCase()}${groupName.slice(1)} leaders`;
+          const label = groupName === "defensive" ? "Tackles" : groupName === "passDefense" ? "Pass defense and interceptions" : `${groupName[0].toUpperCase()}${groupName.slice(1)}`;
           return `<div><h5>${label}</h5>${renderPlayerTable(group, columns, sortKey)}</div>`;
         }).join("")}</div>
       </section>`).join("");
@@ -867,7 +969,7 @@
         ${teamComparison}
       </section>
       <section class="expanded-section">
-        <h3>Player leaders</h3>
+        <h3>Player performance</h3>
         <div class="expanded-grid">${groups}</div>
       </section>`;
     }
@@ -889,12 +991,19 @@
         { label: "Hits", key: "hits" },
         {
           label: "Shot attempts*",
-          value: team => numericStat(statValue(team.teamStats, "shotsTotal"))
-            + sumPlayerStats(team.players, ["forwards", "defenses"], "shotsMissed")
-            + numericStat(statValue(boxes.find(other => other !== team)?.teamStats, "blockedShots"))
+          value: team => {
+            const shots = statValue(team.teamStats, "shotsTotal");
+            const blocked = statValue(boxes.find(other => other !== team)?.teamStats, "blockedShots");
+            const hasMissed = (team.players?.statistics || []).some(group => ["forwards", "defenses"].includes(group.name) && group.keys?.includes("shotsMissed"));
+            return shots === "—" || blocked === "—" || !hasMissed ? "—"
+              : numericStat(shots) + sumPlayerStats(team.players, ["forwards", "defenses"], "shotsMissed") + numericStat(blocked);
+          }
         },
         { label: "Power-play goals", key: "powerPlayGoals" },
-        { label: "Power-play opportunities", key: "powerPlayOpportunities" }
+        { label: "Power-play attempts", key: "powerPlayOpportunities" },
+        { label: "Minutes on power play", key: "powerPlayTime" },
+        { label: "Faceoffs won", key: "faceoffsWon" },
+        { label: "Faceoffs won %", key: "faceoffPercent" }
       ];
       const comparison = renderComparisonTable(boxes, teamRows.map(row => ({
         label: row.label,
@@ -933,7 +1042,7 @@
             </table></div>`
           : `<p class="summary-note">No goalie stats available.</p>`;
         return `<section class="expanded-team-panel">
-          <h4>${escapeHtml(team.competitor?.team?.displayName || "Team")}</h4>
+          <h4>${renderPlayerTeamHeading(team.competitor)}</h4>
           <h5>Skaters</h5>${skaterRows}
           <h5>Goalies</h5>${goalieTable}
         </section>`;
@@ -949,6 +1058,23 @@
       </section>`;
     }
 
+    function renderMatchupScores(teamConfig, game, summary, event) {
+      const renderLine = (competitor, fallbackName) => {
+        const hasBall = game.isLive && teamConfig.leaguePath === "nfl" && teamHasPossession(event, summary, competitor);
+        return `<div class="score-line">
+          ${competitor?.team?.logo ? `<img class="score-logo" src="${escapeHtml(competitor.team.logo)}" alt="" loading="lazy">` : ""}
+          <span class="score-team-name">${escapeHtml(competitor?.team?.displayName || fallbackName)}<small class="team-standing">${escapeHtml(teamStanding(competitor, teamConfig.leaguePath))}</small></span>
+          ${possessionIndicator(hasBall)}
+          <span class="score">${escapeHtml(game.isLive || game.isFinal ? competitor?.score ?? "–" : "–")}</span>
+        </div>`;
+      };
+      const teamLine = renderLine(game.team, teamConfig.name);
+      const opponentLine = renderLine(game.opponent, "Opponent");
+      return `<div class="score-lines">
+        ${(game.team?.homeAway === "home" ? [opponentLine, teamLine] : [teamLine, opponentLine]).join(`<div class="at-separator">@</div>`)}
+      </div>`;
+    }
+
     function renderExpandedGame(teamConfig, game, summary, summaryUnavailable, event) {
       const participants = [
         { competitor: game.team },
@@ -956,8 +1082,6 @@
       ];
       const opponentName = game.opponent?.team?.displayName || "Opponent";
       const teamName = game.team?.team?.displayName || teamConfig.name;
-      const teamHasBall = game.isLive && teamConfig.leaguePath === "nfl" && teamHasPossession(event, summary, game.team);
-      const opponentHasBall = game.isLive && teamConfig.leaguePath === "nfl" && teamHasPossession(event, summary, game.opponent);
       const scoringSummary = renderScoringSummary(game, summary, teamConfig.leaguePath, summaryUnavailable);
       const performance = summaryUnavailable
         ? `<p class="stats-unavailable">Game performance stats are temporarily unavailable.</p>`
@@ -968,20 +1092,11 @@
           : teamConfig.leaguePath === "nfl"
             ? renderFootballStats(participants, summary)
             : renderHockeyStats(participants, summary);
-      dialogTitle.textContent = `${teamName} vs. ${opponentName}`;
+      gameDialog.dataset.team = teamConfig.key;
+      dialogTitle.textContent = game.team?.homeAway === "home" ? `${opponentName} @ ${teamName}` : `${teamName} @ ${opponentName}`;
       dialogSubtitle.textContent = `${teamConfig.league} · ${game.detail}`;
       dialogContent.innerHTML = `<section class="expanded-score" aria-label="Game score">
-          <div class="expanded-team">
-            ${game.team?.team?.logo ? `<img src="${escapeHtml(game.team.team.logo)}" alt="">` : ""}
-            <span class="expanded-team-name">${escapeHtml(teamName)} ${possessionIndicator(teamHasBall)}</span>
-            <span class="expanded-score-value">${escapeHtml(game.team?.score ?? "–")}</span>
-          </div>
-          <span class="expanded-score-separator" aria-hidden="true">–</span>
-          <div class="expanded-team">
-            <span class="expanded-score-value">${escapeHtml(game.opponent?.score ?? "–")}</span>
-            <span class="expanded-team-name">${escapeHtml(opponentName)} ${possessionIndicator(opponentHasBall)}</span>
-            ${game.opponent?.team?.logo ? `<img src="${escapeHtml(game.opponent.team.logo)}" alt="">` : ""}
-          </div>
+          ${renderMatchupScores(teamConfig, game, summary, event)}
         </section>
         <p class="expanded-score-detail">${escapeHtml(game.detail)}</p>
         ${scoringSummary}
@@ -992,24 +1107,59 @@
     const standingsByLeague = new Map();
     const ordinals = ["first", "second", "third", "fourth", "fifth"];
 
+    function divisionStandings(entries, league, division) {
+      const stat = (entry, name) => entry.stats?.find(item => item.name === name)?.value;
+      const seeds = entries.map(entry => stat(entry, "playoffSeed"));
+      const useSeeds = league !== "nll" && seeds.every(seed => Number.isInteger(seed) && seed > 0) && new Set(seeds).size === entries.length;
+      const metric = league === "nhl" ? "points" : "winPercent";
+      const values = entries.map(entry => stat(entry, metric));
+      const hasValues = values.every(Number.isFinite);
+      return entries.map((entry, index) => {
+        const rank = useSeeds
+          ? 1 + seeds.filter(seed => seed < seeds[index]).length
+          : hasValues && values.filter(value => value === values[index]).length === 1
+            ? 1 + values.filter(value => value > values[index]).length
+            : null;
+        const wins = stat(entry, "wins");
+        const losses = stat(entry, "losses");
+        const extra = league === "nhl" ? stat(entry, "otLosses") : league === "nfl" ? stat(entry, "ties") : 0;
+        const record = [wins, losses, extra].every(value => Number.isInteger(value) && value >= 0)
+          ? [wins, losses, ...(league === "nhl" || extra > 0 ? [extra] : [])].join("-")
+          : "";
+        return [String(entry.team.id), { division, rank, record }];
+      });
+    }
+
     async function loadStandings() {
-      await Promise.allSettled([["football", "nfl"], ["hockey", "nhl"], ["lacrosse", "nll"]].filter(([, league]) => !standingsByLeague.has(league)).map(async ([sport, league]) => {
+      const leagues = [["football", "nfl"], ["hockey", "nhl"], ["lacrosse", "nll"]];
+      const results = await Promise.allSettled(leagues.map(async ([sport, league]) => {
         const response = await fetch(`https://site.api.espn.com/apis/v2/sports/${sport}/${league}/standings?level=3`);
         if (!response.ok) throw new Error("Standings unavailable");
         const map = new Map();
         const walk = node => {
-          if (node.standings?.entries) node.standings.entries.forEach((entry, index) => map.set(String(entry.team.id), { division: node.name, rank: index + 1 }));
+          if (node.standings?.entries) {
+            divisionStandings(node.standings.entries, league, node.name).forEach(([id, standing]) => map.set(id, standing));
+          }
           (node.children || []).forEach(walk);
         };
         walk(await response.json());
         standingsByLeague.set(league, map);
       }));
+      results.forEach((result, index) => {
+        if (result.status === "rejected") {
+          standingsByLeague.delete(leagues[index][1]);
+          console.warn(`Standings unavailable for ${leagues[index][1]}`, result.reason);
+        }
+      });
+      if (scheduleFeeds.size && !selectedScheduleEvent && document.querySelector("#schedule-selected").children.length) {
+        renderScheduleSelection(null);
+      }
     }
 
     function teamStanding(competitor, leaguePath) {
       const record = competitor?.records?.find(item => item.type === "total")?.summary || competitor?.records?.[0]?.summary || "";
       const standing = standingsByLeague.get(leaguePath)?.get(String(competitor?.team?.id));
-      const place = standing ? `${ordinals[standing.rank - 1] || `${standing.rank}th`} in ${standing.division}` : "";
+      const place = standing?.rank ? `${ordinals[standing.rank - 1] || `${standing.rank}th`} in ${standing.division}` : "";
       return [record ? `(${record})` : "", place].filter(Boolean).join(" ");
     }
 
@@ -1020,31 +1170,15 @@
       const statusClass = game?.isLive ? "live" : game?.isFinal ? "final" : "";
       const statusText = game ? (game.isLive ? "Live now" : game.isFinal ? "Final" : "Game day") : feedUnavailable ? "Unavailable" : "No game";
       const summary = game ? summaries.get(game.eventId) : null;
-      const teamHasBall = Boolean(game?.isLive && teamConfig.leaguePath === "nfl" && teamHasPossession(event, summary, game.team));
-      const opponentHasBall = Boolean(game?.isLive && teamConfig.leaguePath === "nfl" && teamHasPossession(event, summary, game.opponent));
       const gameSummary = game
         ? renderScoringSummary(game, summary, teamConfig.leaguePath, summaryUnavailable.has(game.eventId))
         : "";
-      const teamLine = game ? `<div class="score-line">
-              ${game.team?.team?.logo ? `<img class="score-logo" src="${game.team.team.logo}" alt="" loading="lazy">` : ""}
-              <span class="score-team-name">${game.team?.team?.displayName || teamConfig.name}<small class="team-standing">${escapeHtml(teamStanding(game.team, teamConfig.leaguePath))}</small></span>
-              ${possessionIndicator(teamHasBall)}
-              <span class="score">${game.team?.score ?? "–"}</span>
-            </div>` : "";
-      const oppLine = game ? `<div class="score-line">
-              ${game.opponent?.team?.logo ? `<img class="score-logo" src="${game.opponent.team.logo}" alt="" loading="lazy">` : ""}
-              <span class="score-team-name">${game.opponent?.team?.displayName || "Opponent"}<small class="team-standing">${escapeHtml(teamStanding(game.opponent, teamConfig.leaguePath))}</small></span>
-              ${possessionIndicator(opponentHasBall)}
-              <span class="score">${game.opponent?.score ?? "–"}</span>
-            </div>` : "";
       const matchup = game
-        ? `<div class="score-lines">
-            ${(game.team?.homeAway === "home" ? [oppLine, teamLine] : [teamLine, oppLine]).join(`<div class="at-separator">@</div>`)}
-          </div>
+        ? `${renderMatchupScores(teamConfig, game, summary, event)}
           <div class="game-detail-row">
             <p class="game-detail">${game.detail}${game.isLive ? "" : ` · ${game.location}`}</p>
             <div class="game-actions">
-              <button class="expand-button" type="button" data-expand-team="${teamConfig.key}" aria-label="Expand ${teamConfig.name} game">Expand game</button>
+              <button class="expand-button" type="button" data-expand-team="${teamConfig.key}" aria-label="View ${teamConfig.name} box scores">Box scores</button>
               <button class="expand-button" type="button" data-season-team="${teamConfig.key}" aria-label="View ${teamConfig.name} season totals">Season totals</button>
             </div>
           </div>
@@ -1238,11 +1372,38 @@
       });
     }
 
-    function renderScheduleSelection(entry) {
+    async function renderScheduleSelection(entry) {
       const selected = document.querySelector("#schedule-selected");
+      const requestId = ++scheduleSelectionRequest;
+      selectedCalendarGame = undefined;
+      selected.classList.toggle("has-card", Boolean(entry));
       if (!entry) {
-        selected.hidden = true;
-        selected.innerHTML = "";
+        selected.innerHTML = `<h3>Next games</h3>${teams.map(team => {
+          const feed = scheduleFeeds.get(team.key);
+          const next = (feed?.events || []).filter(event => isUpcomingGame(event) && new Date(event.date) >= new Date())
+            .sort((a, b) => new Date(a.date) - new Date(b.date))[0];
+          if (!next) return `<article class="next-game" data-team="${team.key}">
+            <div class="score-line"><img class="score-logo" src="${escapeHtml(team.logo)}" alt="" loading="lazy">
+              <strong class="score-team-name">${escapeHtml(team.name)}</strong></div>
+            <p class="next-game-empty">${feed ? "No upcoming game in this season's schedule." : "Schedule unavailable."}</p>
+          </article>`;
+          const match = scheduleMatchup(next, team);
+          const renderTeam = (competitor, fallback) => {
+            const name = competitor?.team?.displayName || competitor?.team?.shortDisplayName || fallback;
+            const logo = competitor?.team?.logo || competitor?.team?.logos?.[0]?.href
+              || (String(competitor?.team?.id) === team.id ? team.logo : "");
+            const record = standingsByLeague.get(team.leaguePath)?.get(String(competitor?.team?.id))?.record
+              || (String(competitor?.team?.id) === team.id ? feed.team?.recordSummary : "");
+            return `<div class="score-line">
+              ${logo ? `<img class="score-logo" src="${escapeHtml(logo)}" alt="" loading="lazy">` : ""}
+              <span class="score-team-name">${escapeHtml(name)}<small class="team-standing">${record ? `(${escapeHtml(record)})` : "Record unavailable"}</small></span>
+            </div>`;
+          };
+          return `<article class="next-game" data-team="${team.key}" aria-label="${escapeHtml(team.name)} next game">
+            <div class="score-lines">${renderTeam(match.away, "Away team")}<div class="at-separator">@</div>${renderTeam(match.home, "Home team")}</div>
+            <p class="next-game-date">${escapeHtml(formatScheduleDate(next.date))} · ${escapeHtml(formatScheduleTime(next.date))}</p>
+          </article>`;
+        }).join("")}`;
         return;
       }
       const { event, team } = entry;
@@ -1260,8 +1421,29 @@
         : "";
       selected.innerHTML = `<h3>${escapeHtml(match.label)}</h3>
         <p>${result ? `${result} ` : ""}${escapeHtml(when)}${match.score ? ` · ${escapeHtml(match.score)}` : ""}${team.league ? ` · ${escapeHtml(team.league)}` : ""}</p>
-        <button type="button" data-scoreboard-event="${escapeHtml(event.id)}" data-scoreboard-team="${team.key}" data-scoreboard-date="${eventDateKey(event)}">${completed ? "Open box score on scoreboard" : "View game on scoreboard"}</button>`;
-      selected.hidden = false;
+        <p>Loading box score…</p>`;
+      try {
+        const base = `https://site.api.espn.com/apis/site/v2/sports/${team.sport}/${team.leaguePath}`;
+        const [feedResult, summaryResult] = await Promise.allSettled([
+          fetchJson(`${base}/scoreboard?dates=${eventDateKey(event)}`, `${team.league} score feed`),
+          fetchJson(`${base}/summary?event=${event.id}`, `${team.league} game summary`)
+        ]);
+        if (requestId !== scheduleSelectionRequest) return;
+        if (feedResult.status === "rejected") throw feedResult.reason;
+        const feed = feedResult.value;
+        const summaryUnavailable = summaryResult.status === "rejected";
+        const summary = summaryUnavailable ? undefined : summaryResult.value;
+        const scoreEvent = (feed.events || []).find(item => String(item.id) === String(event.id));
+        if (!scoreEvent) throw new Error("Game was not returned by the score feed");
+        const game = gameInfo(scoreEvent, team.id, team.leaguePath);
+        selectedCalendarGame = [team, game, summary, summaryUnavailable, scoreEvent];
+        selected.innerHTML = renderCard(team, [scoreEvent], new Map(summary ? [[scoreEvent.id, summary]] : []), new Set(summaryUnavailable ? [scoreEvent.id] : []), false);
+      } catch (error) {
+        if (requestId !== scheduleSelectionRequest) return;
+        selected.classList.remove("has-card");
+        selected.innerHTML = `<h3>${escapeHtml(match.label)}</h3><p>${escapeHtml(when)}${match.score ? ` · ${escapeHtml(match.score)}` : ""}</p>
+          <p class="error-note">Box score unavailable: ${escapeHtml(error.message)}</p>`;
+      }
     }
 
     function renderSchedule() {
@@ -1316,7 +1498,7 @@
       const eventsById = new Map(entries.map(entry => [String(entry.event.id), entry]));
       const selectedEntry = eventsById.get(selectedScheduleEvent);
       if (selectedEntry) renderScheduleSelection(selectedEntry);
-      else if (selectedScheduleEvent) renderScheduleSelection(null);
+      else renderScheduleSelection(null);
     }
 
     async function openScheduleView() {
@@ -1914,19 +2096,6 @@
       if (team) renderSeasonTable(team, seasonRowsCache.get(seasonAggregateKey(team)) || []);
     });
 
-    function openScoreboardGame(eventId, teamKey, arizonaDateKey) {
-      const year = Number(arizonaDateKey.slice(0, 4));
-      const month = Number(arizonaDateKey.slice(4, 6));
-      const day = Number(arizonaDateKey.slice(6, 8));
-      selectedDate = new Date(year, month - 1, day);
-      pendingScoreboardSelection = { eventId, teamKey };
-      if (gameDialog.open) gameDialog.close();
-      activeTeamKey = "";
-      document.querySelector("#tab-scoreboard").click();
-      loadScores();
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
     document.querySelector("#schedule-team-buttons").addEventListener("click", event => {
       const button = event.target.closest("[data-schedule-team]");
       if (!button) return;
@@ -1956,13 +2125,7 @@
       const entry = getScheduleEvents().find(item => String(item.event.id) === selectedScheduleEvent);
       renderScheduleSelection(entry);
     });
-    document.querySelector("#schedule-selected").addEventListener("click", event => {
-      const button = event.target.closest("[data-scoreboard-event]");
-      if (!button) return;
-      openScoreboardGame(button.dataset.scoreboardEvent, button.dataset.scoreboardTeam, button.dataset.scoreboardDate);
-    });
-
-    scoreboard.addEventListener("click", event => {
+    function handleCardAction(event, calendar) {
       const seasonButton = event.target.closest("[data-season-team]");
       if (seasonButton) {
         const teamKey = seasonButton.dataset.seasonTeam;
@@ -1979,12 +2142,15 @@
       }
       const button = event.target.closest("[data-expand-team]");
       if (!button) return;
-      const gameData = displayedGames.get(button.dataset.expandTeam);
+      const gameData = calendar ? selectedCalendarGame : displayedGames.get(button.dataset.expandTeam);
       if (gameData) {
-        activeTeamKey = button.dataset.expandTeam;
+        activeTeamKey = calendar ? "" : button.dataset.expandTeam;
         renderExpandedGame(...gameData);
       }
-    });
+    }
+
+    scoreboard.addEventListener("click", event => handleCardAction(event, false));
+    document.querySelector("#schedule-selected").addEventListener("click", event => handleCardAction(event, true));
 
     document.querySelector("#dialog-close").addEventListener("click", () => {
       activeTeamKey = "";
@@ -2055,23 +2221,13 @@
         if (currentGame) renderExpandedGame(...currentGame);
         else gameDialog.close();
       }
-      scoreboard.innerHTML = teams.map(team => renderCard(team, feeds.get(team.leaguePath) || [], summaries, summaryUnavailable, !feeds.has(team.leaguePath))).join("");
+      const playingTeams = teams.filter(team => gameForTeam(feeds.get(team.leaguePath) || [], team.id));
+      scoreboard.innerHTML = playingTeams.length
+        ? playingTeams.map(team => renderCard(team, feeds.get(team.leaguePath), summaries, summaryUnavailable, false)).join("")
+        : `<p class="scoreboard-empty">${feedFailures ? "No games found in the available feeds." : "None of your teams have a game on this date."}</p>`;
       const time = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit", second: "2-digit" }).format(new Date());
       updated.textContent = feedFailures === results.length ? "Score feed unavailable" : `${failures ? "Partial update" : "Updated"} ${time}`;
       updated.classList.toggle("error-note", failures > 0);
-      if (pendingScoreboardSelection) {
-        const selection = pendingScoreboardSelection;
-        const gameData = displayedGames.get(selection.teamKey);
-        pendingScoreboardSelection = undefined;
-        if (gameData && String(gameData[1].eventId) === String(selection.eventId)) {
-          activeTeamKey = selection.teamKey;
-          renderExpandedGame(...gameData);
-        } else {
-          updated.textContent = "That game could not be opened from the scoreboard.";
-          updated.classList.add("error-note");
-        }
-      }
-
       if (isToday(selectedDate)) refreshTimer = setTimeout(loadScores, 60000);
     }
 

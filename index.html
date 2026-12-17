@@ -56,8 +56,8 @@
     .ribbon-track { display: flex; width: max-content; animation: ribbon-scroll 45s linear infinite; }
     .ribbon-track.paused, .ribbon-viewport:hover .ribbon-track, .ribbon-viewport:focus .ribbon-track { animation-play-state: paused; }
     .ribbon-group { display: flex; min-width: 100vw; min-height: 76px; flex: 0 0 auto; align-items: center; justify-content: space-around; gap: 42px; padding: 8px 40px; }
-    .ribbon-title, .ribbon-team { flex: 0 0 auto; font-family: "Bahnschrift", "Arial Narrow", sans-serif; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; white-space: nowrap; }
-    .ribbon-title { color: #e7f7ff; font-size: 22px; text-shadow: 0 0 8px #55b8e8; }
+    .ribbon-title { display: block; width: auto; height: 60px; flex: 0 0 auto; object-fit: contain; }
+    .ribbon-team { flex: 0 0 auto; font-family: "Bahnschrift", "Arial Narrow", sans-serif; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; white-space: nowrap; }
     .ribbon-team { display: flex; align-items: center; gap: 10px; color: #e8f3ff; font-size: 15px; text-shadow: 0 0 8px currentColor; }
     .ribbon-team img { width: 48px; height: 48px; object-fit: contain; }
     .ribbon-team[data-team="bills"] { color: #8bc7ff; }
@@ -71,8 +71,6 @@
     main { width: min(1400px, 94vw); margin: 0 auto; }
 
     .page-title {
-      position: relative;
-      isolation: isolate;
       width: 100%;
       margin: 0;
       padding: 28px 0 22px;
@@ -86,16 +84,6 @@
       line-height: 1;
       text-align: center;
       text-shadow: 2px 2px #4e6a80, 4px 4px #07111d, 0 0 12px #2184d2;
-    }
-
-    .page-title::before {
-      position: absolute;
-      z-index: -1;
-      inset: 4px 0;
-      background: url("scoreboard-skyline-outline.png") center / 100% 100% no-repeat;
-      opacity: .5;
-      content: "";
-      pointer-events: none;
     }
 
     .toolbar {
@@ -444,7 +432,6 @@
 
     @media (max-width: 760px) {
       main { width: min(560px, 90vw); }
-      .page-title::before { background-size: contain; }
       .scoreboard { grid-template-columns: 1fr; gap: 10px; }
       .team-card { min-height: 0; }
       .team-identity { padding-bottom: 15px; }
@@ -461,7 +448,7 @@
 
     @media (max-width: 460px) {
       .ribbon-group { min-height: 64px; gap: 28px; padding: 6px 24px; }
-      .ribbon-title { font-size: 18px; }
+      .ribbon-title { height: 52px; }
       .ribbon-team { font-size: 13px; }
       .ribbon-team img { width: 40px; height: 40px; }
       .toolbar { align-items: end; }
@@ -640,9 +627,10 @@
     const ribbonTrack = document.querySelector("#ribbon-track");
     const ribbonGroup = document.createElement("div");
     ribbonGroup.className = "ribbon-group";
-    const ribbonTitle = document.createElement("span");
+    const ribbonTitle = document.createElement("img");
     ribbonTitle.className = "ribbon-title";
-    ribbonTitle.textContent = "NY2AZ GAMENIGHT";
+    ribbonTitle.src = "ny2az-gamenight-logo.png";
+    ribbonTitle.alt = "";
     ribbonGroup.append(ribbonTitle);
     scheduleTeams.forEach(team => {
       const item = document.createElement("span");

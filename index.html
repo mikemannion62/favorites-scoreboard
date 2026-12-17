@@ -64,6 +64,7 @@
     .ribbon-team[data-team="sabres"] { color: #ffdd57; }
     .ribbon-team[data-team="cardinals"] { color: #ff8296; }
     .ribbon-team[data-team="bandits"] { color: #ffad70; }
+    .ribbon-team[data-team="rattlers"] { color: #8edbe0; }
     .ribbon-toggle { position: absolute; z-index: 1; right: 6px; bottom: 4px; padding: 3px 6px; border: 1px solid #668299; border-radius: 3px; background: #061327; color: #fff; cursor: pointer; font-size: 10px; }
     .ribbon-toggle:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 
@@ -370,6 +371,7 @@
     .schedule-game[data-team="bills"] { border-left-color: #3e8bff; }
     .schedule-game[data-team="sabres"] { border-left-color: #f2bf45; }
     .schedule-game[data-team="bandits"] { border-left-color: #ff671f; }
+    .schedule-game[data-team="rattlers"] { border-left-color: #009ca6; }
     .schedule-game.completed { background: #ffffff0b; }
     .schedule-game:hover { background: #55b8e833; }
     .schedule-game-matchup { display: block; }
@@ -413,6 +415,7 @@
     .team-card[data-team="cardinals"], .game-dialog[data-team="cardinals"], .next-game[data-team="cardinals"] { --team-color: #b9003a; }
     .team-card[data-team="sabres"], .game-dialog[data-team="sabres"], .next-game[data-team="sabres"] { --team-color: #f2bf00; }
     .team-card[data-team="bandits"], .game-dialog[data-team="bandits"], .next-game[data-team="bandits"] { --team-color: #ff671f; }
+    .team-card[data-team="rattlers"], .next-game[data-team="rattlers"] { --team-color: #009ca6; }
     .card-top { border-bottom: 1px solid var(--team-color); }
     .matchup { background: transparent; border-top: 0; border-bottom-color: var(--team-color); }
     .score-lines { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 5px; }
@@ -562,6 +565,7 @@
         </div>
       </div>
       <p class="view-status" id="schedule-status" aria-live="polite">Loading team schedules…</p>
+      <p class="view-status">Rattlers schedule is manually maintained, last checked December 17, 2026. Times and results may change; live scores are unavailable. <a href="https://www.azrattlers.com/sports/fball/2027/schedule">Check the official schedule</a>.</p>
       <div class="calendar-layout">
         <div class="calendar-grid" id="schedule-calendar" role="grid" aria-label="Monthly game calendar"></div>
         <section class="schedule-selected" id="schedule-selected" aria-live="polite"></section>
@@ -591,6 +595,46 @@
       { key: "cardinals", name: "Arizona Cardinals", city: "Arizona", league: "NFL", sport: "football", leaguePath: "nfl", id: "22", logo: "https://a.espncdn.com/i/teamlogos/nfl/500/ari.png" },
       { key: "bandits", name: "Buffalo Bandits", city: "Buffalo", league: "NLL", sport: "lacrosse", leaguePath: "nll", id: "125429", logo: "https://a.espncdn.com/i/teamlogos/nll/500/125429.png" }
     ];
+    const rattlers = { key: "rattlers", name: "Arizona Rattlers", city: "Arizona", league: "IFL", leaguePath: "ifl", id: "rattlers", logo: "https://goifl.com/images/members-logos/AZ.png" };
+    const scheduleTeams = [...teams, rattlers];
+    const iflOpponents = {
+      tulsa: ["Tulsa Oilers", "tulsa_oilers.png"],
+      sandiego: ["San Diego Strike Force", "san_diego_strike_force.png"],
+      tucson: ["Tucson Sugar Skulls", "tucson_sugar_skulls.png"],
+      newmexico: ["New Mexico Chupacabras", "NM_Chupacabras_Primary.png"],
+      naz: ["NAZ Wranglers", "northern_arizona_wranglers.png"],
+      vegas: ["Vegas Knight Hawks", "vegas.png"],
+      athens: ["Athens Crush", "Athens_Secondary.png"],
+      orlando: ["Orlando Pirates", "orlando_pirates.png"],
+      sanantonio: ["San Antonio Gunslingers", "san_antonio_gunslingers.png"]
+    };
+    const rattlersSchedule = [
+      ["2027-03-27", "tulsa", "away", "aype0stiuqrfy2f1"],
+      ["2027-04-04", "sandiego", "home", "ulp1sxy2v7y37ad3"],
+      ["2027-04-11", "tucson", "away", "v9b8qw4vabfhtf2h"],
+      ["2027-04-17", "newmexico", "away", "pgqugi8norkjracw"],
+      ["2027-04-25", "naz", "home", "pnwgu6h3c1c7mcno"],
+      ["2027-05-02", "vegas", "away", "qbu1abzxjb1cn704"],
+      ["2027-05-09", "tucson", "home", "mq5r6azp6a63h5rp"],
+      ["2027-05-15", "athens", "away", "yhcgictb45tmmtuy"],
+      ["2027-05-22", "naz", "away", "t7j3rhz3o31iw11z"],
+      ["2027-05-30", "tulsa", "home", "q9bfqlott6xy43ic"],
+      ["2027-06-06", "orlando", "home", "oy0ax9qckksm5924"],
+      ["2027-06-20", "sanantonio", "home", "cfx862wc88yg3slq"],
+      ["2027-06-26", "sandiego", "away", "o7u0z0ce61hywt1j"],
+      ["2027-07-03", "vegas", "home", "sppgsy48g9wget9o"],
+      ["2027-07-10", "tucson", "away", "z6o5pxsa9ci2saj8"],
+      ["2027-07-18", "newmexico", "home", "y4wzked88nvlluaz"]
+    ].map(([date, opponentKey, homeAway, id]) => {
+      const [name, logo] = iflOpponents[opponentKey];
+      return {
+        id: `ifl-${id}`, date, dateOnly: true, sourceId: id,
+        competitions: [{ competitors: [
+          { homeAway, team: { id: rattlers.id, displayName: rattlers.name, logo: rattlers.logo } },
+          { homeAway: homeAway === "home" ? "away" : "home", team: { id: opponentKey, displayName: name, logo: `https://goifl.com/images/members-logos/${logo}` } }
+        ] }]
+      };
+    });
 
     const ribbonViewport = document.querySelector("#ribbon-viewport");
     const ribbonTrack = document.querySelector("#ribbon-track");
@@ -600,7 +644,7 @@
     ribbonTitle.className = "ribbon-title";
     ribbonTitle.textContent = "NY2AZ GAMENIGHT";
     ribbonGroup.append(ribbonTitle);
-    teams.forEach(team => {
+    scheduleTeams.forEach(team => {
       const item = document.createElement("span");
       item.className = "ribbon-team";
       item.dataset.team = team.key;
@@ -615,7 +659,7 @@
     const ribbonCopy = ribbonGroup.cloneNode(true);
     ribbonCopy.dataset.copy = "";
     ribbonTrack.append(ribbonGroup, ribbonCopy);
-    ribbonViewport.setAttribute("aria-label", `NY2AZ Gamenight: ${teams.map(team => team.name).join(", ")}`);
+    ribbonViewport.setAttribute("aria-label", `NY2AZ Gamenight: ${scheduleTeams.map(team => team.name).join(", ")}`);
     document.querySelector("#ribbon-toggle").addEventListener("click", event => {
       const paused = ribbonTrack.classList.toggle("paused");
       event.currentTarget.textContent = paused ? "Play" : "Pause";
@@ -635,7 +679,7 @@
     let displayedGames = new Map();
     let activeTeamKey = "";
     let scheduleFeeds = new Map();
-    const scheduleLogos = new Map(teams.map(team => [team.key, team.logo]));
+    const scheduleLogos = new Map(scheduleTeams.map(team => [team.key, team.logo]));
     let scheduleLoadPromise;
     const currentArizonaDate = arizonaDateParts(new Date());
     let selectedScheduleMonth = new Date(currentArizonaDate.year, currentArizonaDate.month - 1, 1);
@@ -687,7 +731,7 @@
     }
 
     function teamByKey(teamKey) {
-      return teams.find(team => team.key === teamKey);
+      return scheduleTeams.find(team => team.key === teamKey);
     }
 
     async function fetchJson(url, label) {
@@ -1200,6 +1244,11 @@
     }
 
     function scheduleStatus(event) {
+      if (event.dateOnly) {
+        const { year, month, day } = arizonaDateParts(new Date());
+        const today = `${year}${String(month).padStart(2, "0")}${String(day).padStart(2, "0")}`;
+        return { state: eventDateKey(event) >= today ? "pre" : "unknown" };
+      }
       return event.competitions?.[0]?.status?.type || {};
     }
 
@@ -1213,12 +1262,14 @@
     }
 
     function eventDateKey(event) {
+      if (event.dateOnly) return event.date.replace(/-/g, "");
       const { year, month, day } = arizonaDateParts(event.date);
       return `${year}${String(month).padStart(2, "0")}${String(day).padStart(2, "0")}`;
     }
 
     function formatScheduleDate(date, options = { weekday: "short", month: "short", day: "numeric" }) {
-      return new Intl.DateTimeFormat(undefined, { ...options, timeZone: "America/Phoenix" }).format(new Date(date));
+      const value = /^\d{4}-\d{2}-\d{2}$/.test(date) ? `${date}T12:00:00Z` : date;
+      return new Intl.DateTimeFormat(undefined, { ...options, timeZone: "America/Phoenix" }).format(new Date(value));
     }
 
     function formatScheduleTime(date) {
@@ -1228,6 +1279,10 @@
         timeZone: "America/Phoenix",
         timeZoneName: "short"
       }).format(new Date(date));
+    }
+
+    function scheduleTime(event) {
+      return event.dateOnly ? "Time TBA" : formatScheduleTime(event.date);
     }
 
     function scheduleMatchup(event, teamConfig) {
@@ -1278,6 +1333,7 @@
 
     async function loadSchedules() {
       if (scheduleLoadPromise) return scheduleLoadPromise;
+      scheduleFeeds.set(rattlers.key, { season: { displayName: "2027 IFL" }, events: rattlersSchedule });
       const status = document.querySelector("#schedule-status");
       status.textContent = "Loading current-season team schedules…";
       status.classList.remove("error-note");
@@ -1313,7 +1369,7 @@
 
     function renderScheduleTeamButtons() {
       const container = document.querySelector("#schedule-team-buttons");
-      container.innerHTML = `${teams.map(team => {
+      container.innerHTML = `${scheduleTeams.map(team => {
         const logo = scheduleLogos.get(team.key);
         return `<button class="schedule-team-button" type="button" data-schedule-team="${team.key}" aria-label="Show ${escapeHtml(team.name)} schedule" aria-pressed="${selectedScheduleTeam === team.key}">
           ${logo ? `<img src="${escapeHtml(logo)}" alt="" loading="lazy">` : escapeHtml(team.league)}
@@ -1324,7 +1380,7 @@
 
     function getScheduleEvents() {
       const entries = new Map();
-      const selectedTeams = selectedScheduleTeam === "all" ? teams : [teamByKey(selectedScheduleTeam)].filter(Boolean);
+      const selectedTeams = selectedScheduleTeam === "all" ? scheduleTeams : [teamByKey(selectedScheduleTeam)].filter(Boolean);
       for (const team of selectedTeams) {
         const feed = scheduleFeeds.get(team.key);
         for (const event of feed?.events || []) {
@@ -1372,42 +1428,58 @@
       });
     }
 
+    function renderScheduleMatchup(team, feed, match) {
+      const renderTeam = (competitor, fallback) => {
+        const name = competitor?.team?.displayName || competitor?.team?.shortDisplayName || fallback;
+        const logo = competitor?.team?.logo || competitor?.team?.logos?.[0]?.href
+          || (String(competitor?.team?.id) === team.id ? team.logo : "");
+        const record = standingsByLeague.get(team.leaguePath)?.get(String(competitor?.team?.id))?.record
+          || (String(competitor?.team?.id) === team.id ? feed?.team?.recordSummary : "");
+        return `<div class="score-line">
+          ${logo ? `<img class="score-logo" src="${escapeHtml(logo)}" alt="" loading="lazy">` : ""}
+          <span class="score-team-name">${escapeHtml(name)}<small class="team-standing">${record ? `(${escapeHtml(record)})` : "Record unavailable"}</small></span>
+        </div>`;
+      };
+      return `<div class="score-lines">${renderTeam(match.away, "Away team")}<div class="at-separator">@</div>${renderTeam(match.home, "Home team")}</div>`;
+    }
+
     async function renderScheduleSelection(entry) {
       const selected = document.querySelector("#schedule-selected");
       const requestId = ++scheduleSelectionRequest;
       selectedCalendarGame = undefined;
       selected.classList.toggle("has-card", Boolean(entry));
       if (!entry) {
-        selected.innerHTML = `<h3>Next games</h3>${teams.map(team => {
+        selected.innerHTML = `<h3>Next games</h3>${scheduleTeams.map(team => {
           const feed = scheduleFeeds.get(team.key);
-          const next = (feed?.events || []).filter(event => isUpcomingGame(event) && new Date(event.date) >= new Date())
+          const next = (feed?.events || []).filter(event => isUpcomingGame(event) && (event.dateOnly || new Date(event.date) >= new Date()))
             .sort((a, b) => new Date(a.date) - new Date(b.date))[0];
           if (!next) return `<article class="next-game" data-team="${team.key}">
             <div class="score-line"><img class="score-logo" src="${escapeHtml(team.logo)}" alt="" loading="lazy">
               <strong class="score-team-name">${escapeHtml(team.name)}</strong></div>
-            <p class="next-game-empty">${feed ? "No upcoming game in this season's schedule." : "Schedule unavailable."}</p>
+            <p class="next-game-empty">${team.key === rattlers.key ? "No upcoming game in the manually maintained schedule. Check the official schedule for updates." : feed ? "No upcoming game in this season's schedule." : "Schedule unavailable."}</p>
           </article>`;
           const match = scheduleMatchup(next, team);
-          const renderTeam = (competitor, fallback) => {
-            const name = competitor?.team?.displayName || competitor?.team?.shortDisplayName || fallback;
-            const logo = competitor?.team?.logo || competitor?.team?.logos?.[0]?.href
-              || (String(competitor?.team?.id) === team.id ? team.logo : "");
-            const record = standingsByLeague.get(team.leaguePath)?.get(String(competitor?.team?.id))?.record
-              || (String(competitor?.team?.id) === team.id ? feed.team?.recordSummary : "");
-            return `<div class="score-line">
-              ${logo ? `<img class="score-logo" src="${escapeHtml(logo)}" alt="" loading="lazy">` : ""}
-              <span class="score-team-name">${escapeHtml(name)}<small class="team-standing">${record ? `(${escapeHtml(record)})` : "Record unavailable"}</small></span>
-            </div>`;
-          };
           return `<article class="next-game" data-team="${team.key}" aria-label="${escapeHtml(team.name)} next game">
-            <div class="score-lines">${renderTeam(match.away, "Away team")}<div class="at-separator">@</div>${renderTeam(match.home, "Home team")}</div>
-            <p class="next-game-date">${escapeHtml(formatScheduleDate(next.date))} · ${escapeHtml(formatScheduleTime(next.date))}</p>
+            ${renderScheduleMatchup(team, feed, match)}
+            <p class="next-game-date">${escapeHtml(formatScheduleDate(next.date))} · ${escapeHtml(scheduleTime(next))}</p>
           </article>`;
         }).join("")}`;
         return;
       }
       const { event, team } = entry;
       const match = scheduleMatchup(event, team);
+      if (event.dateOnly) {
+        selected.innerHTML = `<article class="team-card" data-team="${team.key}">
+          <div class="card-top"><span class="league">IFL / Arizona</span><span class="status">Schedule only</span></div>
+          <div class="matchup">
+            ${renderScheduleMatchup(team, scheduleFeeds.get(team.key), match)}
+            <p class="game-detail">${escapeHtml(formatScheduleDate(event.date, { weekday: "long", month: "long", day: "numeric" }))} · ${escapeHtml(scheduleTime(event))}</p>
+            <p class="summary-note">${isUpcomingGame(event) ? "Live scores and box scores are unavailable." : "Result and box score unavailable; this schedule is not updated live."}</p>
+            <p class="summary-note"><a href="https://www.azrattlers.com/sports/fball/2027/schedule?eid=${encodeURIComponent(event.sourceId)}">View official game details</a></p>
+          </div>
+        </article>`;
+        return;
+      }
       const completed = isCompletedGame(event);
       const status = scheduleStatus(event);
       const live = status.state === "in";
@@ -1415,7 +1487,7 @@
         ? status.shortDetail || "Final"
         : live
           ? status.shortDetail || "In progress"
-          : `${formatScheduleDate(event.date, { weekday: "long", month: "long", day: "numeric" })} · ${formatScheduleTime(event.date)}`;
+          : `${formatScheduleDate(event.date, { weekday: "long", month: "long", day: "numeric" })} · ${scheduleTime(event)}`;
       const result = match.outcome
         ? `<span class="game-result ${match.outcome.className}" aria-label="${match.outcome.text}">${match.outcome.label}</span>`
         : "";
@@ -1485,7 +1557,9 @@
               ? `${result}${matchup.score ? ` ${escapeHtml(matchup.score)}` : ""}`
               : live
                 ? escapeHtml(status.shortDetail || "In progress")
-                : escapeHtml(formatScheduleTime(event.date));
+                : status.state === "unknown"
+                  ? "Result unavailable"
+                  : escapeHtml(scheduleTime(event));
             const teamNames = matchup.label;
             return `<button class="schedule-game${completed ? " completed" : ""}" type="button" data-team="${team.key}" data-schedule-event="${escapeHtml(event.id)}" aria-label="${escapeHtml(`${team.name}: ${teamNames}, ${completed ? (matchup.outcome?.text || "Final") : meta}`)}">
               <span class="schedule-game-matchup">${escapeHtml(teamNames)}</span>

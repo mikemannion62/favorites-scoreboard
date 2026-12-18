@@ -24,7 +24,7 @@
 
     body {
       margin: 0;
-      min-width: 320px;
+      min-width: min(320px, 100%);
       min-height: 100vh;
       background-color: #030e20;
       background-image: radial-gradient(ellipse at 50% 0%, #245076 0%, transparent 52%), linear-gradient(145deg, #0d1e34, #030b18 70%);
@@ -126,17 +126,20 @@
 
     .scoreboard {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+      grid-template-columns: repeat(var(--game-count, 1), minmax(0, 1fr));
       align-items: start;
       gap: 14px;
       padding-bottom: 28px;
     }
+    .scoreboard[data-game-count="1"] > .team-card { width: 50%; justify-self: center; }
 
     .team-card {
       --team-color: #3e8bff;
       position: relative;
       display: flex;
+      min-width: 0;
       min-height: 330px;
+      container-type: inline-size;
       flex-direction: column;
       overflow: hidden;
       border: 1px solid var(--line);
@@ -311,7 +314,7 @@
 
     .error-note { color: var(--red); }
 
-    .view-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 18px 0 0; border-bottom: 1px solid var(--line); }
+    .view-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 18px 0 0; border-bottom: 1px solid var(--line); }
     .view-tab { padding: 10px 12px; border: 0; border-bottom: 3px solid transparent; background: transparent; color: var(--muted); cursor: pointer; font-size: 11px; font-weight: 700; }
     .view-tab[aria-selected="true"] { border-bottom-color: var(--green); color: var(--green); }
     .view-tab:focus-visible, .select-control:focus-visible, .schedule-team-button:focus-visible, .schedule-filter button:focus-visible, .schedule-game:focus-visible, .schedule-selected button:focus-visible, .sort-button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
@@ -324,6 +327,24 @@
     .select-control { min-height: 36px; padding: 0 30px 0 10px; border: 1px solid var(--line); border-radius: 3px; background: var(--card); color: var(--ink); font: inherit; font-size: 11px; }
     .view-status { min-height: 20px; margin: 10px 0; color: var(--muted); font-size: 11px; }
     .view-status.error-note { color: var(--red); }
+    .headline-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: start; gap: 14px; }
+    .headline-card { --team-color: #3e8bff; min-width: 0; overflow: hidden; border-radius: 7px; }
+    .headline-heading { display: flex; align-items: center; gap: 13px; padding: 18px; cursor: pointer; list-style: none; }
+    .headline-heading::-webkit-details-marker { display: none; }
+    .headline-heading::after { content: "+"; margin-left: auto; font-size: 20px; color: var(--muted); }
+    .headline-card[open] .headline-heading::after { content: "−"; }
+    .headline-heading:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+    .headline-heading img { width: 58px; height: 58px; flex: 0 0 58px; object-fit: contain; }
+    .headline-heading h3 { min-width: 0; margin: 0; font-family: "Bahnschrift", "Arial Narrow", sans-serif; font-size: 20px; line-height: 1.08; overflow-wrap: anywhere; }
+    .headline-list { margin: 0; padding: 0 18px; list-style: none; }
+    .headline-list li { padding: 12px 0; border-top: 1px solid var(--team-color); }
+    .headline-list a { color: var(--ink); font-size: 13px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+    .headline-list a:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+    .headline-meta, .headline-empty { margin: 5px 0 0; color: var(--muted); font-size: 11px; line-height: 1.4; overflow-wrap: anywhere; }
+    .headline-empty { padding: 0 18px 16px; }
+    .headline-empty.error-note { color: var(--red); }
+    .headline-refresh { min-height: 36px; padding: 0 12px; border: 1px solid var(--blue); border-radius: 3px; background: var(--card); color: var(--ink); cursor: pointer; font: inherit; font-size: 11px; font-weight: 700; }
+    .headline-refresh:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
     .season-table-wrap { overflow-x: auto; border: 1px solid var(--line); background: var(--card); }
     .season-table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .season-table th, .season-table td { padding: 10px 9px; border-bottom: 1px solid var(--line); text-align: right; }
@@ -354,16 +375,12 @@
     .calendar-day.outside-month { background: #0e1e2c; color: #8299ac; }
     .calendar-day-number { margin-bottom: 6px; font-size: 11px; font-weight: 700; }
     .calendar-games { display: grid; gap: 4px; }
-    .schedule-game { display: block; width: 100%; overflow: hidden; padding: 5px 6px; border: 0; border-left: 3px solid var(--blue); background: #55b8e81a; color: var(--ink); cursor: pointer; font-size: 9px; line-height: 1.35; text-align: left; }
-    .schedule-game[data-team="cardinals"] { border-left-color: #f23f60; }
-    .schedule-game[data-team="bills"] { border-left-color: #3e8bff; }
-    .schedule-game[data-team="sabres"] { border-left-color: #f2bf45; }
-    .schedule-game[data-team="bandits"] { border-left-color: #ff671f; }
-    .schedule-game[data-team="rattlers"] { border-left-color: #009ca6; }
-    .schedule-game.completed { background: #ffffff0b; }
-    .schedule-game:hover { background: #55b8e833; }
-    .schedule-game-matchup { display: block; }
-    .schedule-game-time, .schedule-game-score { display: block; margin-top: 4px; color: var(--muted); font-size: 9px; font-variant-numeric: tabular-nums; }
+    .schedule-game { --team-color: #0057b8; --team-glow: color-mix(in srgb, var(--team-color) 24%, transparent); display: block; width: 100%; min-width: 0; padding: 4px 2px; border: 1px solid var(--team-color); border-radius: 4px; background: radial-gradient(ellipse at 50% 0%, var(--team-glow), transparent 65%), linear-gradient(150deg, #102440, #061020); box-shadow: inset 0 0 12px var(--team-glow), 0 0 6px var(--team-glow); color: var(--ink); cursor: pointer; font-size: 9px; line-height: 1.2; text-align: center; }
+    .schedule-game:hover { filter: brightness(1.25); }
+    .schedule-game-matchup { display: flex; align-items: center; justify-content: center; gap: 2px; }
+    .schedule-game-logo { width: clamp(10px, 2vw, 23px); height: clamp(10px, 2vw, 23px); min-width: 0; object-fit: contain; }
+    .schedule-game-fallback { min-width: 0; overflow-wrap: anywhere; font-size: 8px; font-weight: 700; }
+    .schedule-game-score { display: block; margin-top: 3px; color: var(--ink); font-size: 9px; font-variant-numeric: tabular-nums; }
     .schedule-game-score { white-space: nowrap; }
     .calendar-empty { grid-column: 1 / -1; padding: 18px; color: var(--muted); font-size: 12px; text-align: center; }
     .game-result { display: inline-block; margin-right: 4px; font-size: 9px; font-weight: 800; }
@@ -376,21 +393,34 @@
     .schedule-selected > h3 { margin: 0 0 7px; font-family: Georgia, "Times New Roman", serif; font-size: 20px; font-weight: 500; }
     .schedule-selected > p { margin: 0 0 10px; color: var(--muted); font-size: 12px; }
     .calendar-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); gap: 16px; align-items: start; }
-    .calendar-layout .schedule-selected { min-width: 0; margin-top: 0; }
+    .calendar-sidebar { min-width: 0; }
+    .calendar-sidebar .schedule-selected { min-width: 0; margin: 0 0 14px; }
+    .schedule-upcoming > h3 { margin: 0 0 7px; font-family: Georgia, "Times New Roman", serif; font-size: 20px; font-weight: 500; }
+    .schedule-upcoming > p { margin: 0 0 10px; color: var(--muted); font-size: 11px; }
+    .schedule-clear { margin-bottom: 10px; padding: 7px 10px; border: 1px solid var(--blue); border-radius: 3px; background: var(--card); color: var(--ink); cursor: pointer; font: inherit; font-size: 11px; font-weight: 700; }
     .schedule-selected .expanded-grid { grid-template-columns: 1fr; }
     .schedule-selected .expanded-team-panel { padding: 10px; }
     .next-game { --team-color: #3e8bff; margin-top: 12px; padding: 12px; border-radius: 7px; }
     .next-game .score-logo { width: 48px; height: 48px; flex-basis: 48px; }
     .next-game .score-team-name { font-size: 11px; }
     .next-game-date, .next-game-empty { margin: 10px 0 0; color: var(--muted); font-size: 11px; text-align: center; }
+    .next-game-action { display: block; margin: 10px auto 0; padding: 6px 10px; border: 1px solid var(--team-color); border-radius: 3px; background: var(--card); color: var(--ink); cursor: pointer; font: inherit; font-size: 11px; font-weight: 700; }
+    .next-game-action:focus-visible, .schedule-clear:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
     .comparison-logo { width: 34px; height: 34px; object-fit: contain; vertical-align: middle; }
     .comparison-table th, .comparison-table td, .comparison-table th:first-child, .comparison-table td:first-child { text-align: center; }
     .player-team-logo { width: 50px; height: 50px; object-fit: contain; }
     .schedule-selected.has-card { padding: 0; border: 0; background: transparent; }
     .schedule-selected.has-card .team-card { min-height: 0; }
     .scoreboard-empty { grid-column: 1 / -1; color: var(--muted); text-align: center; padding: 40px 10px; }
+    .no-games { grid-column: 1 / -1; width: 50%; min-width: 0; justify-self: center; padding: 18px 0; text-align: center; }
+    .no-games-led { position: relative; width: 100%; aspect-ratio: 2 / 1; background: #031126 url("no-games-led.png") center / contain no-repeat; }
+    .no-games-led-message { position: absolute; top: 31%; left: 36%; width: 58%; color: #eff8ff; font-family: "Bahnschrift", "Arial Narrow", sans-serif; font-size: clamp(9px, 2.4vw, 36px); font-weight: 900; line-height: 1.15; letter-spacing: .03em; text-shadow: 0 0 8px #55b8e8; animation: led-pulse 3s ease-in-out infinite; }
+    .no-games-led-message.paused { animation-play-state: paused; }
+    .mascot-toggle { margin-top: 8px; padding: 4px 8px; border: 1px solid #668299; border-radius: 3px; background: #061327; color: #fff; cursor: pointer; font-size: 10px; }
+    .mascot-toggle:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+    @keyframes led-pulse { 0%, 42%, 100% { opacity: 1; } 50%, 85% { opacity: .35; } }
 
-    .team-card, .game-dialog, .next-game {
+    .team-card, .game-dialog, .next-game, .headline-card {
       --team-glow: color-mix(in srgb, var(--team-color) 24%, transparent);
       border: 2px solid var(--team-color);
       background: radial-gradient(ellipse at 50% 0%, var(--team-glow), transparent 65%),
@@ -399,11 +429,11 @@
       box-shadow: inset 0 0 45px var(--team-glow), 0 0 18px var(--team-glow), 0 14px 22px #0008;
     }
     .team-card::before { display: none; }
-    .team-card[data-team="bills"], .game-dialog[data-team="bills"], .next-game[data-team="bills"] { --team-color: #0057b8; }
-    .team-card[data-team="cardinals"], .game-dialog[data-team="cardinals"], .next-game[data-team="cardinals"] { --team-color: #b9003a; }
-    .team-card[data-team="sabres"], .game-dialog[data-team="sabres"], .next-game[data-team="sabres"] { --team-color: #f2bf00; }
-    .team-card[data-team="bandits"], .game-dialog[data-team="bandits"], .next-game[data-team="bandits"] { --team-color: #ff671f; }
-    .team-card[data-team="rattlers"], .next-game[data-team="rattlers"] { --team-color: #009ca6; }
+    .team-card[data-team="bills"], .game-dialog[data-team="bills"], .next-game[data-team="bills"], .headline-card[data-team="bills"], .schedule-game[data-team="bills"] { --team-color: #0057b8; }
+    .team-card[data-team="cardinals"], .game-dialog[data-team="cardinals"], .next-game[data-team="cardinals"], .headline-card[data-team="cardinals"], .schedule-game[data-team="cardinals"] { --team-color: #b9003a; }
+    .team-card[data-team="sabres"], .game-dialog[data-team="sabres"], .next-game[data-team="sabres"], .headline-card[data-team="sabres"], .schedule-game[data-team="sabres"] { --team-color: #f2bf00; }
+    .team-card[data-team="bandits"], .game-dialog[data-team="bandits"], .next-game[data-team="bandits"], .headline-card[data-team="bandits"], .schedule-game[data-team="bandits"] { --team-color: #ff671f; }
+    .team-card[data-team="rattlers"], .next-game[data-team="rattlers"], .headline-card[data-team="rattlers"], .schedule-game[data-team="rattlers"] { --team-color: #009ca6; }
     .card-top { border-bottom: 1px solid var(--team-color); }
     .matchup { background: transparent; border-top: 0; border-bottom-color: var(--team-color); }
     .score-lines { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 5px; }
@@ -430,20 +460,56 @@
       to { transform: translateX(-50%); }
     }
 
+    @container (max-width: 260px) {
+      .card-top { flex-wrap: wrap; gap: 4px; padding: 10px 6px 6px; }
+      .team-identity { flex-direction: column; gap: 5px; padding: 4px 5px 10px; text-align: center; }
+      .team-logo { width: clamp(24px, 25cqw, 48px); height: clamp(24px, 25cqw, 48px); flex-basis: auto; }
+      .team-name { overflow-wrap: anywhere; font-size: clamp(9px, 8cqw, 18px); }
+      .team-city { overflow-wrap: anywhere; font-size: 9px; }
+      .matchup { padding: 10px 4px; }
+      .score-lines { gap: 2px; }
+      .score-logo { width: clamp(18px, 27cqw, 60px); height: clamp(18px, 27cqw, 60px); flex-basis: auto; }
+      .score-team-name, .team-standing { overflow-wrap: anywhere; font-size: clamp(8px, 5cqw, 11px); }
+      .score { font-size: clamp(14px, 15cqw, 36px); }
+      .at-separator { font-size: 10px; }
+      .game-detail-row { flex-wrap: wrap; }
+      .game-detail { overflow-wrap: anywhere; }
+      .game-actions { flex: 1 1 100%; }
+      .expand-button { max-width: 100%; overflow-wrap: anywhere; padding: 4px; font-size: 9px; }
+      .card-bottom { flex-wrap: wrap; gap: 4px; padding: 7px 5px; overflow-wrap: anywhere; font-size: 9px; }
+    }
+
+    @media (max-width: 1100px) {
+      .headline-heading { flex-direction: column; gap: 6px; padding: 12px 6px; text-align: center; }
+      .headline-heading::after { margin-left: 0; }
+      .headline-heading img { width: clamp(24px, 5vw, 45px); height: clamp(24px, 5vw, 45px); flex-basis: auto; }
+      .headline-heading h3 { font-size: clamp(10px, 1.8vw, 17px); }
+      .headline-list { padding: 0 8px; }
+      .headline-empty { padding: 0 8px 12px; }
+    }
+
     @media (max-width: 760px) {
       main { width: min(560px, 90vw); }
-      .scoreboard { grid-template-columns: 1fr; gap: 10px; }
+      .scoreboard { gap: 6px; }
       .team-card { min-height: 0; }
       .team-identity { padding-bottom: 15px; }
       .matchup { min-height: 100px; }
       .view-heading { align-items: start; flex-direction: column; }
+      .headline-grid { gap: 4px; }
+      .headline-heading { gap: 4px; padding: 8px 3px; }
+      .headline-heading h3 { font-size: clamp(9px, 2vw, 12px); }
+      .headline-list { padding: 0 4px; }
+      .headline-list li { padding: 8px 0; }
+      .headline-list a { font-size: clamp(9px, 2.5vw, 13px); }
+      .headline-meta, .headline-empty { font-size: clamp(8px, 2vw, 10px); }
+      .headline-empty { padding: 0 4px 8px; }
       .schedule-team-buttons { gap: 6px; }
       .schedule-team-button { min-width: 42px; min-height: 38px; }
       .schedule-team-button img { width: 26px; height: 26px; }
       .calendar-day { min-height: 90px; padding: 5px; }
       .calendar-layout { grid-template-columns: 1fr; }
-      .schedule-game { padding: 4px 3px; font-size: 8px; }
-      .schedule-game-time, .schedule-game-score { font-size: 8px; }
+      .schedule-game { padding: 3px 1px; font-size: 8px; }
+      .schedule-game-score { font-size: 8px; }
     }
 
     @media (max-width: 460px) {
@@ -458,6 +524,7 @@
       .view-tab { padding: 10px 8px; font-size: 10px; }
       .schedule-toolbar { align-items: start; flex-direction: column; }
       .calendar-day { min-height: 78px; padding: 4px 3px; }
+      .schedule-game-score .game-result { margin-right: 0; font-size: 8px; }
     }
 
     @media (max-width: 640px) {
@@ -473,6 +540,8 @@
       .ribbon-track { animation: none !important; }
       .ribbon-group[data-copy] { display: none; }
       .ribbon-toggle { display: none; }
+      .no-games-led-message { animation: none; }
+      .mascot-toggle { display: none; }
     }
   </style>
 </head>
@@ -489,8 +558,9 @@
 
     <nav class="view-tabs" aria-label="Scoreboard views" role="tablist">
       <button class="view-tab" id="tab-scoreboard" type="button" role="tab" aria-selected="true" aria-controls="view-scoreboard" data-view="scoreboard">Scoreboard</button>
-      <button class="view-tab" id="tab-season" type="button" role="tab" aria-selected="false" aria-controls="view-season" data-view="season">Season totals</button>
-      <button class="view-tab" id="tab-schedule" type="button" role="tab" aria-selected="false" aria-controls="view-schedule" data-view="schedule">Calendar &amp; results</button>
+      <button class="view-tab" id="tab-headlines" type="button" role="tab" aria-selected="false" aria-controls="view-headlines" data-view="headlines">Headlines</button>
+      <button class="view-tab" id="tab-schedule" type="button" role="tab" aria-selected="false" aria-controls="view-schedule" data-view="schedule">Calendar</button>
+      <button class="view-tab" id="tab-season" type="button" role="tab" aria-selected="false" aria-controls="view-season" data-view="season">Season stats</button>
     </nav>
 
     <section class="content-view active" id="view-scoreboard" role="tabpanel" aria-labelledby="tab-scoreboard">
@@ -515,7 +585,7 @@
     <section class="content-view" id="view-season" role="tabpanel" aria-labelledby="tab-season" hidden>
       <header class="view-heading">
         <div>
-          <h2>Season totals</h2>
+          <h2>Season stats</h2>
           <p id="season-label">Player totals for the current season.</p>
         </div>
         <div class="view-controls">
@@ -555,8 +625,24 @@
       <p class="view-status">Rattlers schedule is manually maintained, last checked December 17, 2026. Times and results may change; live scores are unavailable. <a href="https://www.azrattlers.com/sports/fball/2027/schedule">Check the official schedule</a>.</p>
       <div class="calendar-layout">
         <div class="calendar-grid" id="schedule-calendar" role="grid" aria-label="Monthly game calendar"></div>
-        <section class="schedule-selected" id="schedule-selected" aria-live="polite"></section>
+        <aside class="calendar-sidebar">
+          <button class="schedule-clear" id="schedule-clear" type="button" hidden>Close game details</button>
+          <section class="schedule-selected" id="schedule-selected" aria-live="polite" hidden></section>
+          <section class="schedule-upcoming" id="schedule-upcoming" aria-live="polite"></section>
+        </aside>
       </div>
+    </section>
+
+    <section class="content-view" id="view-headlines" role="tabpanel" aria-labelledby="tab-headlines" hidden>
+      <header class="view-heading">
+        <div>
+          <h2>Team headlines</h2>
+          <p>Up to five recent headlines per team. ESPN league matches may be incomplete; OurSports Central feeds may include older stories. Undated stories appear last.</p>
+        </div>
+        <button class="headline-refresh" id="headline-refresh" type="button">Refresh headlines</button>
+      </header>
+      <p class="view-status" id="headline-status" aria-live="polite">Open headlines to load news.</p>
+      <div class="headline-grid" id="headline-grid"></div>
     </section>
 
     <footer class="source">Scores and schedules via <a href="https://www.espn.com/" target="_blank" rel="noreferrer">ESPN</a>.</footer>
@@ -1183,8 +1269,8 @@
           console.warn(`Standings unavailable for ${leagues[index][1]}`, result.reason);
         }
       });
-      if (scheduleFeeds.size && !selectedScheduleEvent && document.querySelector("#schedule-selected").children.length) {
-        renderScheduleSelection(null);
+      if (scheduleFeeds.size && document.querySelector("#schedule-upcoming").children.length) {
+        renderScheduleUpcoming(selectedMonthEntries());
       }
     }
 
@@ -1291,7 +1377,7 @@
         home,
         label: `${awayName} at ${homeName}`,
         score: isCompletedGame(event) && Number.isFinite(favoriteScore) && Number.isFinite(opponentScore)
-          ? `${away?.score?.displayValue ?? away?.score ?? "–"}–${home?.score?.displayValue ?? home?.score ?? "–"}`
+          ? `${away?.score?.displayValue ?? away?.score?.value ?? away?.score ?? "–"}–${home?.score?.displayValue ?? home?.score?.value ?? home?.score ?? "–"}`
           : "",
         outcome
       };
@@ -1416,11 +1502,15 @@
       });
     }
 
+    function scheduleCompetitorLogo(competitor, team) {
+      return competitor?.team?.logo || competitor?.team?.logos?.[0]?.href
+        || (String(competitor?.team?.id) === team.id ? team.logo : "");
+    }
+
     function renderScheduleMatchup(team, feed, match) {
       const renderTeam = (competitor, fallback) => {
         const name = competitor?.team?.displayName || competitor?.team?.shortDisplayName || fallback;
-        const logo = competitor?.team?.logo || competitor?.team?.logos?.[0]?.href
-          || (String(competitor?.team?.id) === team.id ? team.logo : "");
+        const logo = scheduleCompetitorLogo(competitor, team);
         const record = standingsByLeague.get(team.leaguePath)?.get(String(competitor?.team?.id))?.record
           || (String(competitor?.team?.id) === team.id ? feed?.team?.recordSummary : "");
         return `<div class="score-line">
@@ -1431,27 +1521,37 @@
       return `<div class="score-lines">${renderTeam(match.away, "Away team")}<div class="at-separator">@</div>${renderTeam(match.home, "Home team")}</div>`;
     }
 
+    function renderScheduleUpcoming(entries) {
+      const upcoming = document.querySelector("#schedule-upcoming");
+      const now = Date.now();
+      const games = entries.filter(({ event }) => isUpcomingGame(event) && (event.dateOnly || new Date(event.date).getTime() >= now))
+        .sort((first, second) => {
+          const firstDay = eventDateKey(first.event);
+          const secondDay = eventDateKey(second.event);
+          if (firstDay !== secondDay) return firstDay < secondDay ? -1 : 1;
+          const firstTime = first.event.dateOnly ? Infinity : new Date(first.event.date).getTime();
+          const secondTime = second.event.dateOnly ? Infinity : new Date(second.event.date).getTime();
+          return firstTime === secondTime ? 0 : firstTime < secondTime ? -1 : 1;
+        }).slice(0, 5);
+      upcoming.innerHTML = `<h3>Next 5 games</h3><p>Upcoming games in the displayed month and current filters.</p>${games.length ? games.map(({ event, team }) => {
+        const match = scheduleMatchup(event, team);
+        return `<article class="next-game" data-team="${team.key}" aria-label="${escapeHtml(`${team.name}: ${match.label}`)}">
+          ${renderScheduleMatchup(team, scheduleFeeds.get(team.key), match)}
+          <p class="next-game-date">${escapeHtml(formatScheduleDate(event.date))} · ${escapeHtml(scheduleTime(event))}</p>
+          <button class="next-game-action" type="button" data-schedule-event="${escapeHtml(event.id)}" aria-label="${escapeHtml(`View details: ${match.label}`)}">View game</button>
+        </article>`;
+      }).join("") : `<p>No upcoming games shown for this month and filters.</p>`}`;
+    }
+
     async function renderScheduleSelection(entry) {
       const selected = document.querySelector("#schedule-selected");
       const requestId = ++scheduleSelectionRequest;
       selectedCalendarGame = undefined;
+      selected.hidden = !entry;
+      document.querySelector("#schedule-clear").hidden = !entry;
       selected.classList.toggle("has-card", Boolean(entry));
       if (!entry) {
-        selected.innerHTML = `<h3>Next games</h3>${scheduleTeams.map(team => {
-          const feed = scheduleFeeds.get(team.key);
-          const next = (feed?.events || []).filter(event => isUpcomingGame(event) && (event.dateOnly || new Date(event.date) >= new Date()))
-            .sort((a, b) => new Date(a.date) - new Date(b.date))[0];
-          if (!next) return `<article class="next-game" data-team="${team.key}">
-            <div class="score-line"><img class="score-logo" src="${escapeHtml(team.logo)}" alt="" loading="lazy">
-              <strong class="score-team-name">${escapeHtml(team.name)}</strong></div>
-            <p class="next-game-empty">${team.key === rattlers.key ? "No upcoming game in the manually maintained schedule. Check the official schedule for updates." : feed ? "No upcoming game in this season's schedule." : "Schedule unavailable."}</p>
-          </article>`;
-          const match = scheduleMatchup(next, team);
-          return `<article class="next-game" data-team="${team.key}" aria-label="${escapeHtml(team.name)} next game">
-            ${renderScheduleMatchup(team, feed, match)}
-            <p class="next-game-date">${escapeHtml(formatScheduleDate(next.date))} · ${escapeHtml(scheduleTime(next))}</p>
-          </article>`;
-        }).join("")}`;
+        selected.innerHTML = "";
         return;
       }
       const { event, team } = entry;
@@ -1541,22 +1641,27 @@
             const result = matchup.outcome
               ? `<span class="game-result ${matchup.outcome.className}" aria-label="${matchup.outcome.text}">${matchup.outcome.label}</span>`
               : "";
-            const meta = completed
-              ? `${result}${matchup.score ? ` ${escapeHtml(matchup.score)}` : ""}`
+            const detail = completed
+              ? [matchup.outcome?.text || "Final", matchup.score].filter(Boolean).join(", ")
               : live
-                ? escapeHtml(status.shortDetail || "In progress")
+                ? status.shortDetail || "In progress"
                 : status.state === "unknown"
                   ? "Result unavailable"
-                  : escapeHtml(scheduleTime(event));
-            const teamNames = matchup.label;
-            return `<button class="schedule-game${completed ? " completed" : ""}" type="button" data-team="${team.key}" data-schedule-event="${escapeHtml(event.id)}" aria-label="${escapeHtml(`${team.name}: ${teamNames}, ${completed ? (matchup.outcome?.text || "Final") : meta}`)}">
-              <span class="schedule-game-matchup">${escapeHtml(teamNames)}</span>
-              <span class="${completed ? "schedule-game-score" : "schedule-game-time"}">${meta}</span>
+                  : scheduleTime(event);
+            const logo = competitor => {
+              const src = scheduleCompetitorLogo(competitor, team);
+              return src ? `<img class="schedule-game-logo" src="${escapeHtml(src)}" alt="" loading="lazy">`
+                : `<span class="schedule-game-fallback">${escapeHtml(competitor?.team?.abbreviation || "?")}</span>`;
+            };
+            return `<button class="schedule-game${completed ? " completed" : ""}" type="button" data-team="${team.key}" data-schedule-event="${escapeHtml(event.id)}" aria-label="${escapeHtml(`${formatScheduleDate(event.date)}: ${matchup.label}, ${detail}`)}">
+              <span class="schedule-game-matchup">${logo(matchup.away)}<span aria-hidden="true">@</span>${logo(matchup.home)}</span>
+              ${completed ? `<span class="schedule-game-score">${result}${matchup.score ? ` ${escapeHtml(matchup.score)}` : result ? "" : "Final"}</span>` : ""}
             </button>`;
           }).join("")}</div>
         </div>`;
       });
       calendar.innerHTML = [...weekdayNames, ...days, ...(entries.length ? [] : [`<p class="calendar-empty">No ${scheduleFilter === "all" ? "" : `${scheduleFilter} `}games this month.</p>`])].join("");
+      renderScheduleUpcoming(entries);
       const eventsById = new Map(entries.map(entry => [String(entry.event.id), entry]));
       const selectedEntry = eventsById.get(selectedScheduleEvent);
       if (selectedEntry) renderScheduleSelection(selectedEntry);
@@ -2118,6 +2223,151 @@
       status.classList.toggle("error-note", summaryFailures > 0);
     }
 
+    const headlineFeeds = {
+      nfl: { url: "https://www.espn.com/espn/rss/nfl/news", source: "ESPN", host: "espn.com" },
+      nhl: { url: "https://www.espn.com/espn/rss/nhl/news", source: "ESPN", host: "espn.com" },
+      nll: { url: "https://www.espn.com/espn/rss/nll/news", source: "ESPN", host: "espn.com" },
+      bandits: { url: "https://www.oursportscentral.com/feeds/t105.xml", source: "OurSports Central", host: "oursportscentral.com" },
+      rattlers: { url: "https://www.oursportscentral.com/feeds/t44.xml", source: "OurSports Central", host: "oursportscentral.com" }
+    };
+    const headlineTeams = [
+      { team: teams[0], feeds: [{ key: "nfl", matches: /\b(?:bills|buffalo)\b/i }] },
+      { team: teams[1], feeds: [{ key: "nhl", matches: /\b(?:sabres|buffalo)\b/i }] },
+      { team: teams[2], feeds: [{ key: "nfl", matches: /\bcardinals\b/i }] },
+      { team: teams[3], feeds: [{ key: "nll", matches: /\bbandits\b/i }, { key: "bandits" }] },
+      { team: rattlers, feeds: [{ key: "rattlers" }] }
+    ];
+    let headlineLoadPromise;
+
+    async function fetchHeadlines(feed) {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 15000);
+      let text;
+      try {
+        const response = await fetch(feed.url, { signal: controller.signal });
+        if (!response.ok) throw new Error(`${feed.source} returned ${response.status}`);
+        text = await response.text();
+      } finally {
+        clearTimeout(timeout);
+      }
+      const xml = new DOMParser().parseFromString(text, "application/xml");
+      if (xml.querySelector("parsererror") || !xml.querySelector("rss > channel")) throw new Error(`Invalid ${feed.source} RSS feed`);
+      let skipped = 0;
+      const items = [...xml.querySelectorAll("channel > item")].flatMap(item => {
+        const title = item.querySelector("title")?.textContent || "";
+        const link = item.querySelector("link")?.textContent || "";
+        let parsed;
+        try {
+          parsed = new URL(link);
+        } catch (error) {
+          if (!(error instanceof TypeError)) throw error;
+          skipped++;
+          return [];
+        }
+        if (!title.trim() || !["http:", "https:"].includes(parsed.protocol) || parsed.username || parsed.password
+          || !(parsed.hostname === feed.host || parsed.hostname.endsWith(`.${feed.host}`))) {
+          skipped++;
+          return [];
+        }
+        return [{
+          title, link,
+          description: item.querySelector("description")?.textContent || "",
+          published: item.querySelector("pubDate")?.textContent || ""
+        }];
+      });
+      if (skipped) console.warn(`Skipped ${skipped} invalid ${feed.source} RSS item(s) from ${feed.url}`);
+      return { items, skipped };
+    }
+
+    function renderHeadlines(results) {
+      const grid = document.querySelector("#headline-grid");
+      const openTeams = new Map([...grid.querySelectorAll("details[data-team]")].map(card => [card.dataset.team, card.open]));
+      grid.replaceChildren();
+      for (const { team, feeds } of headlineTeams) {
+        const card = document.createElement("details");
+        card.className = "headline-card";
+        card.dataset.team = team.key;
+        card.open = openTeams.has(team.key) ? openTeams.get(team.key) : true;
+        const heading = document.createElement("summary");
+        heading.className = "headline-heading";
+        const logo = document.createElement("img");
+        logo.src = team.logo;
+        logo.alt = "";
+        const title = document.createElement("h3");
+        title.textContent = team.name;
+        heading.append(logo, title);
+        card.append(heading);
+        const seen = new Set();
+        const articles = [];
+        for (const { key, matches } of feeds) {
+          const result = results.get(key);
+          const source = headlineFeeds[key].source;
+          if (result.status === "rejected") {
+            const note = document.createElement("p");
+            note.className = "headline-empty error-note";
+            note.textContent = `${source} headlines unavailable: ${result.reason.message}`;
+            card.append(note);
+            continue;
+          }
+          for (const item of result.value.items) {
+            if ((matches && !matches.test(`${item.title} ${item.description}`)) || seen.has(item.link)) continue;
+            seen.add(item.link);
+            const publishedAt = Date.parse(item.published);
+            articles.push({ ...item, source, publishedAt: Number.isFinite(publishedAt) ? publishedAt : -Infinity });
+          }
+        }
+        if (!articles.length && feeds.some(({ key }) => results.get(key).status === "fulfilled")) {
+          const note = document.createElement("p");
+          note.className = "headline-empty";
+          note.textContent = "No matching headlines in the available feeds.";
+          card.append(note);
+        } else if (articles.length) {
+          const list = document.createElement("ul");
+          list.className = "headline-list";
+          articles.sort((a, b) => a.publishedAt === b.publishedAt ? 0 : b.publishedAt > a.publishedAt ? 1 : -1);
+          for (const article of articles.slice(0, 5)) {
+            const row = document.createElement("li");
+            const link = document.createElement("a");
+            link.setAttribute("href", article.link);
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.textContent = article.title;
+            const meta = document.createElement("p");
+            meta.className = "headline-meta";
+            meta.textContent = `Provided by ${article.source}${article.published ? ` · ${article.published}` : ""}`;
+            row.append(link, meta);
+            list.append(row);
+          }
+          card.append(list);
+        }
+        grid.append(card);
+      }
+    }
+
+    async function loadHeadlines() {
+      if (headlineLoadPromise) return headlineLoadPromise;
+      const status = document.querySelector("#headline-status");
+      const refresh = document.querySelector("#headline-refresh");
+      status.textContent = "Loading headlines…";
+      status.classList.remove("error-note");
+      refresh.disabled = true;
+      const feedKeys = Object.keys(headlineFeeds);
+      headlineLoadPromise = Promise.allSettled(feedKeys.map(key => fetchHeadlines(headlineFeeds[key]))).then(results => {
+        const byFeed = new Map(feedKeys.map((key, index) => [key, results[index]]));
+        renderHeadlines(byFeed);
+        const failures = results.filter(result => result.status === "rejected").length;
+        const skipped = results.reduce((sum, result) => sum + (result.status === "fulfilled" ? result.value.skipped : 0), 0);
+        status.textContent = failures || skipped
+          ? `Partial update: ${failures} feed(s) unavailable; ${skipped} invalid item(s) skipped. Try refreshing.`
+          : "Feeds loaded. Headlines link to the original stories.";
+        status.classList.toggle("error-note", failures > 0 || skipped > 0);
+      }).finally(() => {
+        refresh.disabled = false;
+        headlineLoadPromise = null;
+      });
+      return headlineLoadPromise;
+    }
+
     document.querySelector(".view-tabs").addEventListener("click", event => {
       const tab = event.target.closest("[data-view]");
       if (!tab) return;
@@ -2127,10 +2377,13 @@
         document.querySelector(`#view-${button.dataset.view}`).hidden = !active;
         document.querySelector(`#view-${button.dataset.view}`).classList.toggle("active", active);
       });
+      document.querySelector(".page-title").textContent = tab.dataset.view === "headlines" ? "Headlines" : tab.dataset.view === "schedule" ? "Calendar" : tab.dataset.view === "season" ? "Season stats" : "The Scoreboard";
       if (tab.dataset.view === "schedule") openScheduleView();
       if (tab.dataset.view === "season") loadSeasonTotals();
+      if (tab.dataset.view === "headlines") loadHeadlines();
     });
 
+    document.querySelector("#headline-refresh").addEventListener("click", loadHeadlines);
     document.querySelector("#stats-team").addEventListener("change", () => {
       seasonSort = { key: "", direction: "desc" };
       footballSeasonSorts.clear();
@@ -2180,12 +2433,26 @@
       selectedScheduleEvent = "";
       renderSchedule();
     });
-    document.querySelector("#schedule-calendar").addEventListener("click", event => {
+    function selectCalendarGame(event) {
       const button = event.target.closest("[data-schedule-event]");
       if (!button) return;
       selectedScheduleEvent = button.dataset.scheduleEvent;
       const entry = getScheduleEvents().find(item => String(item.event.id) === selectedScheduleEvent);
+      if (!entry) {
+        selectedScheduleEvent = "";
+        const status = document.querySelector("#schedule-status");
+        status.textContent = "The selected game is no longer available. Try opening the calendar again.";
+        status.classList.add("error-note");
+        renderScheduleSelection(null);
+        return;
+      }
       renderScheduleSelection(entry);
+    }
+    document.querySelector("#schedule-calendar").addEventListener("click", selectCalendarGame);
+    document.querySelector("#schedule-upcoming").addEventListener("click", selectCalendarGame);
+    document.querySelector("#schedule-clear").addEventListener("click", () => {
+      selectedScheduleEvent = "";
+      renderScheduleSelection(null);
     });
     function handleCardAction(event, calendar) {
       const seasonButton = event.target.closest("[data-season-team]");
@@ -2211,7 +2478,27 @@
       }
     }
 
-    scoreboard.addEventListener("click", event => handleCardAction(event, false));
+    let mascotAnimationPaused = false;
+    function renderNoGames() {
+      return `<div class="no-games">
+        <div class="no-games-led" role="img" aria-label="Sad snow leopard mascot. No games ${isToday(selectedDate) ? "today" : "on this date"}.">
+          <div class="no-games-led-message${mascotAnimationPaused ? " paused" : ""}" aria-hidden="true">NO GAMES<br>${isToday(selectedDate) ? "TODAY" : "ON THIS DATE"}</div>
+        </div>
+        <button class="mascot-toggle" type="button" data-mascot-toggle aria-label="${mascotAnimationPaused ? "Resume" : "Pause"} no-games animation">${mascotAnimationPaused ? "Resume" : "Pause"}</button>
+      </div>`;
+    }
+
+    scoreboard.addEventListener("click", event => {
+      const toggle = event.target.closest("[data-mascot-toggle]");
+      if (toggle) {
+        mascotAnimationPaused = !mascotAnimationPaused;
+        scoreboard.querySelector(".no-games-led-message").classList.toggle("paused", mascotAnimationPaused);
+        toggle.textContent = mascotAnimationPaused ? "Resume" : "Pause";
+        toggle.setAttribute("aria-label", `${mascotAnimationPaused ? "Resume" : "Pause"} no-games animation`);
+        return;
+      }
+      handleCardAction(event, false);
+    });
     document.querySelector("#schedule-selected").addEventListener("click", event => handleCardAction(event, true));
 
     document.querySelector("#dialog-close").addEventListener("click", () => {
@@ -2284,9 +2571,14 @@
         else gameDialog.close();
       }
       const playingTeams = teams.filter(team => gameForTeam(feeds.get(team.leaguePath) || [], team.id));
+      scoreboard.dataset.gameCount = String(playingTeams.length);
+      scoreboard.style.setProperty("--game-count", String(Math.max(playingTeams.length, 1)));
       scoreboard.innerHTML = playingTeams.length
         ? playingTeams.map(team => renderCard(team, feeds.get(team.leaguePath), summaries, summaryUnavailable, false)).join("")
-        : `<p class="scoreboard-empty">${feedFailures ? "No games found in the available feeds." : "None of your teams have a game on this date."}</p>`;
+        : feedFailures ? `<p class="scoreboard-empty">No games found in the available feeds.</p>`
+          : rattlersSchedule.some(event => eventDateKey(event) === date)
+            ? `<p class="scoreboard-empty">The Arizona Rattlers have a game scheduled on this date. Check the calendar for details.</p>`
+            : renderNoGames();
       const time = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit", second: "2-digit" }).format(new Date());
       updated.textContent = feedFailures === results.length ? "Score feed unavailable" : `${failures ? "Partial update" : "Updated"} ${time}`;
       updated.classList.toggle("error-note", failures > 0);
